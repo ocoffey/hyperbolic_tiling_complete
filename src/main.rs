@@ -131,30 +131,17 @@ impl Complex {
     }
 
     fn inital_flag_for_unit_disc(&self) -> i8 {
-        let r2 = self.abs2();
-        if r2 > 1.0 {
-            0
-        } else {
-            let angle = (self.argument() / (2.0 * PI) * 6.0) as u8;
-            if angle == 0 {
-                1
-            } else if angle == 1 {
-                -1
-            } else if angle == 2 {
-                1
-            } else if angle == 3 {
-                -1
-            } else if angle == 4 {
-                1
-            } else {
-                -1
-            }
+        match self.abs2() > 1.0 {
+            true => 0,
+            false => match (self.argument() / (2.0 * PI) * 6.0) as u8 {
+                0 | 2 | 4 => 1,
+                _ => -1,
+            },
         }
     }
 
     fn test_whether_in_circle(&self, z2: Complex, z3: Complex) -> i8 {
         let aperture = (z2.argument() - z3.argument()) / 2.0;
-
         let z4 = z2.add(z3);
         let r = z4.abs_value();
         let magnitude = 1.0 / (aperture.cos()).abs();
@@ -215,10 +202,9 @@ impl Complex {
     }
 
     fn move_closer_to_zero(&self) -> Self {
-        let w1 = self.move_to_first_hyperbolic_quadrant();
-        let w2 = w1.flip_about_alpha();
-        let w3 = w2.move_to_right_third_plane();
-        w3
+        self.move_to_first_hyperbolic_quadrant()
+            .flip_about_alpha()
+            .move_to_right_third_plane()
     }
 }
 

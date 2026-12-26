@@ -252,3 +252,64 @@ comprehensively match against the options. This allows for easier interpretation
 for future developers, while maintaining comparative speed.
 
 An `unwrap()` is used here because the ordering comparison should never return `None`.
+
+An additional example of this is below:
+
+```rust
+fn inital_flag_for_unit_disc(&self) -> i8 {
+    let r2 = self.abs2();
+    if r2 > 1.0 {
+        0
+    } else {
+        let angle = (self.argument() / (2.0 * PI) * 6.0) as u8;
+        if angle == 0 {
+            1
+        } else if angle == 1 {
+            -1
+        } else if angle == 2 {
+            1
+        } else if angle == 3 {
+            -1
+        } else if angle == 4 {
+            1
+        } else {
+            -1
+        }
+    }
+}
+// changed to
+fn inital_flag_for_unit_disc(&self) -> i8 {
+    match self.abs2() > 1.0 {
+        true => 0,
+        false => match (self.argument() / (2.0 * PI) * 6.0) as u8 {
+            0 | 2 | 4 => 1,
+            _ => -1,
+        },
+    }
+}
+```
+
+## Reducing Variable Declarations
+
+Many operations within this code call a function, store its result in some variable,
+then call another function using that variable, only to store the result in an additional
+variable.
+
+Since functions were redefined as methods which tend to return `Self`, we can chain
+the method calls to streamline the process, and remove any explicit declaration/assignments
+of "one time use" variables.
+
+```rust
+fn move_closer_to_zero(&self) -> Self {
+    let w1 = self.move_to_first_hyperbolic_quadrant();
+    let w2 = w1.flip_about_alpha();
+    let w3 = w2.move_to_right_third_plane();
+    w3
+}
+// changed to
+fn move_closer_to_zero(&self) -> Self {
+    self.move_to_first_hyperbolic_quadrant()
+        .flip_about_alpha()
+        .move_to_right_third_plane()
+}
+```

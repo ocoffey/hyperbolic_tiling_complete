@@ -174,3 +174,30 @@ all functions have been moved outside of the `main()` function.
 
 Similarly, static variable tend to be defined outside the scope of a function
 (to signify that the entire program has access to its use).
+
+## Redefine Functions as Methods
+
+Many functions take a `Complex` struct as input, and produce a `Complex` as output.
+Any time we define a function which takes a struct among its arguments, we have
+the option to instead define this function as a method (by attaching it _to_ the
+struct in question). This can assist in clarity and potential code reusability,
+as structs which build upon `Complex` could trivially implement these functions.
+
+```rust
+fn elliptic_rotation_about_zero(z: Complex) -> Complex {
+    z.mul(HEXAGON_ROTATION_ANGLE)
+}
+// transformed to
+impl Complex {
+    fn elliptic_rotation_about_zero(&self) -> Self {
+        self.mul(HEXAGON_ROTATION_ANGLE)
+    }
+}
+```
+
+An additional reason to define these functions in terms of `self` is to assist with
+data encapsulation. Ideally, any function that directly modifies values of a given
+struct should be attached to that struct itself. This prevents some potential of
+data leakage, since functions outside of the struct don't have direct access to
+the innards of a struct; they have to go through the struct's predefined means
+of access.

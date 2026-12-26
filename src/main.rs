@@ -44,6 +44,192 @@ impl Complex {
             }
         }
     }
+
+    //Transformations for elliptic rotations
+
+    fn elliptic_rotation_about_zero(&self) -> Self {
+        self.mul(HEXAGON_ROTATION_ANGLE)
+    }
+
+    fn double_elliptic_rotation_about_zero(&self) -> Self {
+        self.mul(DOUBLE_HEXAGON_ROTATION_ANGLE)
+    }
+
+    fn backwards_double_elliptic_rotation_about_zero(&self) -> Self {
+        self.mul(BACKWARDS_DOUBLE_HEXAGON_ROTATION_ANGLE)
+    }
+
+    fn elliptic_rotation_about_alpha(&self) -> Self {
+        let w1 = self.sub(ALPHA);
+        let w2 = self.mul(ALPHA);
+        let w3 = COMPLEX_UNITY.sub(w2);
+        let w4 = w1.div(w3);
+        let w5 = w4.mul(OCTAGON_ROTATION_ANGLE);
+        let w6 = w5.add(ALPHA);
+        let w7 = w5.mul(ALPHA);
+        let w8 = COMPLEX_UNITY.add(w7);
+        let w9 = w6.div(w8);
+        w9
+    }
+
+    fn backwards_elliptic_rotation_about_alpha(&self) -> Self {
+        let w1 = self.sub(ALPHA);
+        let w2 = self.mul(ALPHA);
+        let w3 = COMPLEX_UNITY.sub(w2);
+        let w4 = w1.div(w3);
+        let w5 = w4.mul(BACKWARDS_OCTAGON_ROTATION_ANGLE);
+        let w6 = w5.add(ALPHA);
+        let w7 = w5.mul(ALPHA);
+        let w8 = COMPLEX_UNITY.add(w7);
+        let w9 = w6.div(w8);
+        w9
+    }
+
+    fn left_turn_about_alpha(&self) -> Self {
+        let w1 = self.sub(ALPHA);
+        let w2 = self.mul(ALPHA);
+        let w3 = COMPLEX_UNITY.sub(w2);
+        let w4 = w1.div(w3);
+        let w5 = Complex {
+            real: w4.imag,
+            imag: -w4.real,
+        };
+        let w6 = w5.add(ALPHA);
+        let w7 = w5.mul(ALPHA);
+        let w8 = COMPLEX_UNITY.add(w7);
+        let w9 = w6.div(w8);
+        w9
+    }
+/*
+    fn right_turn_about_alpha(z: Complex) -> Complex {
+        let w1 = subtract(z, ALPHA);
+        let w2 = product(z, ALPHA);
+        let w3 = subtract(COMPLEX_UNITY, w2);
+        let w4 = quotient(w1, w3);
+        let w5 = Complex {
+            real: -w4.imag,
+            imag: w4.real,
+        };
+        let w6 = add(w5, ALPHA);
+        let w7 = product(w5, ALPHA);
+        let w8 = add(COMPLEX_UNITY, w7);
+        let w9 = quotient(w6, w8);
+        w9
+    }
+*/
+    fn flip_about_alpha(&self) -> Self {
+        let w1 = self.sub(ALPHA);
+        let w2 = self.mul(ALPHA);
+        let w3 = COMPLEX_UNITY.sub(w2);
+        let w4 = w1.div(w3);
+        let w5 = w4.neg();
+        let w6 = w5.add(ALPHA);
+        let w7 = w5.mul(ALPHA);
+        let w8 = COMPLEX_UNITY.add(w7);
+        let w9 = w6.div(w8);
+        w9
+    }
+
+    //Inversion in Circle for Center of Elliptic Rotation
+
+    fn inversion_in_circle_for_alpha(&self) -> Self {
+        let w1 = self.sub(COMPLEX_CENTRE);
+        let w2 = w1.conjugate();
+        let w3 = COMPLEX_UNITY.div(w2);
+        let w4 = w3.add(COMPLEX_CENTRE);
+        w4
+    }
+
+    fn inital_flag_for_unit_disc(&self) -> i8 {
+        let r2 = self.abs2();
+        if r2 > 1.0 {
+            0
+        } else {
+            let angle = (self.argument() / (2.0 * PI) * 6.0) as u8;
+            if angle == 0 {
+                1
+            } else if angle == 1 {
+                -1
+            } else if angle == 2 {
+                1
+            } else if angle == 3 {
+                -1
+            } else if angle == 4 {
+                1
+            } else {
+                -1
+            }
+        }
+    }
+
+    fn test_whether_in_circle(&self, z2: Complex, z3: Complex) -> i8 {
+        let aperture = (z2.argument() - z3.argument()) / 2.0;
+
+        let z4 = z2.add(z3);
+        let r = z4.abs_value();
+        let magnitude = 1.0 / (aperture.cos()).abs();
+        let radius = aperture.tan();
+        let centre = Complex {
+            real: (z4.real / r) * magnitude,
+            imag: (z4.imag / r) * magnitude,
+        };
+        let offset = self.sub(centre);
+        let distance2 = offset.abs2();
+        if distance2 < radius * radius { -1 } else { 1 }
+    }
+
+    fn move_to_first_hyperbolic_quadrant(&self) -> Self {
+        let z1 = Complex {
+            real: 0.9659258262890685,
+            imag: -0.2588190451025206,
+        };
+        let z2 = Complex {
+            real: 0.25881904510252146,
+            imag: 0.965925826289068,
+        };
+        let z3 = Complex {
+            real: 0.25881904510252085,
+            imag: -0.9659258262890682,
+        };
+        let z4 = Complex {
+            real: 0.965925826289068,
+            imag: 0.2588190451025199,
+        };
+        if self.test_whether_in_circle(z1, z2) == -1 && self.test_whether_in_circle( z3, z4) == -1 {
+            self.clone()
+        } else {
+            let w1 = self.left_turn_about_alpha();
+            if w1.test_whether_in_circle(z1, z2) == -1 && w1.test_whether_in_circle(z3, z4) == -1 {
+                w1
+            } else {
+                let w2 = w1.left_turn_about_alpha();
+                if w2.test_whether_in_circle(z1, z2) == -1 && w2.test_whether_in_circle(z3, z4) == -1 {
+                    w2
+                } else {
+                    let w3 = w2.left_turn_about_alpha();
+                    w3
+                }
+            }
+        }
+    }
+
+    fn move_to_right_third_plane(&self) -> Self {
+        let theta = self.argument();
+        if theta <= PI / 6.0 || theta > 0.833333333333 * 2.0 * PI {
+            self.clone()
+        } else if theta > PI / 6.0 && theta <= PI {
+            self.backwards_double_elliptic_rotation_about_zero()
+        } else {
+            self.double_elliptic_rotation_about_zero()
+        }
+    }
+
+    fn move_closer_to_zero(&self) -> Self {
+        let w1 = self.move_to_first_hyperbolic_quadrant();
+        let w2 = w1.flip_about_alpha();
+        let w3 = w2.move_to_right_third_plane();
+        w3
+    }
 }
 
 impl Add for Complex {
@@ -131,27 +317,7 @@ impl Neg for Complex {
         }
     }
 
-    fn inital_flag_for_unit_disc(z: Complex) -> i8 {
-        let r2 = Complex::abs2(&z);
-        if r2 > 1.0 {
-            0
-        } else {
-            let angle = (z.argument() / (2.0 * PI) * 6.0) as u8;
-            if angle == 0 {
-                1
-            } else if angle == 1 {
-                -1
-            } else if angle == 2 {
-                1
-            } else if angle == 3 {
-                -1
-            } else if angle == 4 {
-                1
-            } else {
-                -1
-            }
-        }
-    }
+
 
     fn convert_flag_to_colour(flag: i8) -> [u8; 3] {
         if flag == 0 {
@@ -219,101 +385,6 @@ impl Neg for Complex {
         imag: -OCT_VAL,
     };
 
-    //Transformations for elliptic rotations
-
-    fn elliptic_rotation_about_zero(z: Complex) -> Complex {
-        z.mul(HEXAGON_ROTATION_ANGLE)
-    }
-
-    fn double_elliptic_rotation_about_zero(z: Complex) -> Complex {
-        z.mul(DOUBLE_HEXAGON_ROTATION_ANGLE)
-    }
-
-    fn backwards_double_elliptic_rotation_about_zero(z: Complex) -> Complex {
-        z.mul(BACKWARDS_DOUBLE_HEXAGON_ROTATION_ANGLE)
-    }
-
-    fn elliptic_rotation_about_alpha(z: Complex) -> Complex {
-        let w1 = z.sub(ALPHA);
-        let w2 = z.mul(ALPHA);
-        let w3 = COMPLEX_UNITY.sub(w2);
-        let w4 = w1.div(w3);
-        let w5 = w4.mul(OCTAGON_ROTATION_ANGLE);
-        let w6 = w5.add(ALPHA);
-        let w7 = w5.mul(ALPHA);
-        let w8 = COMPLEX_UNITY.add(w7);
-        let w9 = w6.div(w8);
-        w9
-    }
-
-    fn backwards_elliptic_rotation_about_alpha(z: Complex) -> Complex {
-        let w1 = z.sub(ALPHA);
-        let w2 = z.mul(ALPHA);
-        let w3 = COMPLEX_UNITY.sub(w2);
-        let w4 = w1.div(w3);
-        let w5 = w4.mul(BACKWARDS_OCTAGON_ROTATION_ANGLE);
-        let w6 = w5.add(ALPHA);
-        let w7 = w5.mul(ALPHA);
-        let w8 = COMPLEX_UNITY.add(w7);
-        let w9 = w6.div(w8);
-        w9
-    }
-
-    fn left_turn_about_alpha(z: Complex) -> Complex {
-        let w1 = z.sub(ALPHA);
-        let w2 = z.mul(ALPHA);
-        let w3 = COMPLEX_UNITY.sub(w2);
-        let w4 = w1.div(w3);
-        let w5 = Complex {
-            real: w4.imag,
-            imag: -w4.real,
-        };
-        let w6 = w5.add(ALPHA);
-        let w7 = w5.mul(ALPHA);
-        let w8 = COMPLEX_UNITY.add(w7);
-        let w9 = w6.div(w8);
-        w9
-    }
-/*
-    fn right_turn_about_alpha(z: Complex) -> Complex {
-        let w1 = subtract(z, ALPHA);
-        let w2 = product(z, ALPHA);
-        let w3 = subtract(COMPLEX_UNITY, w2);
-        let w4 = quotient(w1, w3);
-        let w5 = Complex {
-            real: -w4.imag,
-            imag: w4.real,
-        };
-        let w6 = add(w5, ALPHA);
-        let w7 = product(w5, ALPHA);
-        let w8 = add(COMPLEX_UNITY, w7);
-        let w9 = quotient(w6, w8);
-        w9
-    }
-*/
-    fn flip_about_alpha(z: Complex) -> Complex {
-        let w1 = z.sub(ALPHA);
-        let w2 = z.mul(ALPHA);
-        let w3 = COMPLEX_UNITY.sub(w2);
-        let w4 = w1.div(w3);
-        let w5 = w4.neg();
-        let w6 = w5.add(ALPHA);
-        let w7 = w5.mul(ALPHA);
-        let w8 = COMPLEX_UNITY.add(w7);
-        let w9 = w6.div(w8);
-        w9
-    }
-
-    //Inversion in Circle for Center of Elliptic Rotation
-
-    fn inversion_in_circle_for_alpha(z: Complex) -> Complex {
-        let w1 = z.sub(COMPLEX_CENTRE);
-        let w2 = w1.conjugate();
-        let w3 = COMPLEX_UNITY.div(w2);
-        let w4 = w3.add(COMPLEX_CENTRE);
-        w4
-    }
-
     //Versions for Arguments
 /*
     fn add_to_argument(a: f64, b: f64) -> f64 {
@@ -321,21 +392,7 @@ impl Neg for Complex {
         if c < 1.0 { a + b } else { c - 1.0 }
     }
 */
-    fn test_whether_in_circle(z1: Complex, z2: Complex, z3: Complex) -> i8 {
-        let aperture = (z2.argument() - z3.argument()) / 2.0;
 
-        let z4 = z2.add(z3);
-        let r = z4.abs_value();
-        let magnitude = 1.0 / (aperture.cos()).abs();
-        let radius = aperture.tan();
-        let centre = Complex {
-            real: (z4.real / r) * magnitude,
-            imag: (z4.imag / r) * magnitude,
-        };
-        let offset = z1.sub(centre);
-        let distance2 = offset.abs2();
-        if distance2 < radius * radius { -1 } else { 1 }
-    }
 /*
     fn initial_angle_transformation_for_angle(a: f64) -> f64 {
         let b1 = a * 2.0 * PI;
@@ -353,65 +410,11 @@ impl Neg for Complex {
     }
 */
 
-fn move_to_first_hyperbolic_quadrant(z: Complex) -> Complex {
-    let z1 = Complex {
-        real: 0.9659258262890685,
-        imag: -0.2588190451025206,
-    };
-    let z2 = Complex {
-        real: 0.25881904510252146,
-        imag: 0.965925826289068,
-    };
-    let z3 = Complex {
-        real: 0.25881904510252085,
-        imag: -0.9659258262890682,
-    };
-    let z4 = Complex {
-        real: 0.965925826289068,
-        imag: 0.2588190451025199,
-    };
-    if test_whether_in_circle(z, z1, z2) == -1 && test_whether_in_circle(z, z3, z4) == -1 {
-        z
-    } else {
-        let w1 = left_turn_about_alpha(z);
-        if test_whether_in_circle(w1, z1, z2) == -1 && test_whether_in_circle(w1, z3, z4) == -1 {
-            w1
-        } else {
-            let w2 = left_turn_about_alpha(w1);
-            if test_whether_in_circle(w2, z1, z2) == -1 && test_whether_in_circle(w2, z3, z4) == -1 {
-                w2
-            } else {
-                let w3 = left_turn_about_alpha(w2);
-                w3
-            }
-        }
-    }
-}
-
-fn move_to_right_third_plane(z: Complex) -> Complex {
-    let theta = z.argument();
-    if theta <= PI / 6.0 || theta > 0.833333333333 * 2.0 * PI {
-        z
-    } else if theta > PI / 6.0 && theta <= PI {
-        backwards_double_elliptic_rotation_about_zero(z)
-    } else {
-        double_elliptic_rotation_about_zero(z)
-    }
-}
-
-fn move_closer_to_zero(z: Complex) -> Complex {
-    let w1 = move_to_first_hyperbolic_quadrant(z);
-    let w2 = flip_about_alpha(w1);
-    let w3 = move_to_right_third_plane(w2);
-    w3
-}
-
 fn main() {
-    let f1 = test_whether_in_circle(
-        Complex {
-            real: -0.0,
-            imag: -0.0,
-        },
+    let f1 = Complex {
+        real: -0.0,
+        imag: -0.0,
+    }.test_whether_in_circle(
         Complex {
             real: 1.0,
             imag: 0.0,
@@ -434,14 +437,14 @@ fn main() {
         imag: 0.0,
     };
 
-    let z2 = inversion_in_circle_for_alpha(z0);
+    let z2 = z0.inversion_in_circle_for_alpha();
     println!("Inverted: z2.real, z2.imag: {}, {}", z2.real, z2.imag);
 
-    let z3 = elliptic_rotation_about_alpha(z1);
+    let z3 = z1.elliptic_rotation_about_alpha();
     println!("Rotated: z3.real, z3.imag: {}, {}", z3.real, z3.imag);
 
     let w2 = convert_to_complex(140, 150, 512);
-    let f2 = inital_flag_for_unit_disc(w2);
+    let f2 = w2.inital_flag_for_unit_disc();
     let c2 = convert_flag_to_colour(f2);
     println!("Colours: {}, {}, {}", c2[0], c2[1], c2[2]);
 
@@ -457,10 +460,10 @@ fn main() {
         imag: 0.0,
     };
 
-    let w3 = backwards_elliptic_rotation_about_alpha(z3);
-    let w4 = backwards_elliptic_rotation_about_alpha(w3);
-    let w5 = backwards_elliptic_rotation_about_alpha(z4);
-    let w6 = backwards_elliptic_rotation_about_alpha(w5);
+    let w3 = z3.backwards_elliptic_rotation_about_alpha();
+    let w4 = w3.backwards_elliptic_rotation_about_alpha();
+    let w5 = z4.backwards_elliptic_rotation_about_alpha();
+    let w6 = w5.backwards_elliptic_rotation_about_alpha();
     list_of_boundary_points[0] = Some(w3);
     list_of_boundary_points[1] = Some(w5);
     list_of_boundary_points[2] = Some(w4);
@@ -470,13 +473,13 @@ fn main() {
         real: 0.5,
         imag: -0.86602540378443865,
     };
-    let w4 = inversion_in_circle_for_alpha(w3);
+    let w4 = w3.inversion_in_circle_for_alpha();
 
     let w5 = Complex {
         real: -0.5,
         imag: 0.86602540378443865,
     };
-    let w6 = inversion_in_circle_for_alpha(w5);
+    let w6 = w5.inversion_in_circle_for_alpha();
 
     list_of_boundary_points[4] = Some(w4);
     list_of_boundary_points[5] = Some(w6);
@@ -484,7 +487,7 @@ fn main() {
     for i in 1..6 {
         for j in 0..6 {
             let w3 = list_of_boundary_points[6 * (i - 1) + j].expect("REASON");
-            let w4 = elliptic_rotation_about_zero(w3);
+            let w4 = w3.elliptic_rotation_about_zero();
             list_of_boundary_points[6 * i + j] = Some(w4);
         }
     }
@@ -500,13 +503,13 @@ fn main() {
         imag: 0.01,
     };
 
-    let w6 = move_closer_to_zero(w1);
+    let w6 = w1.move_closer_to_zero();
     println!("Right Third Plane real, imag: {}, {}", w6.real, w6.imag);
 
-    let w7 = move_closer_to_zero(w6);
+    let w7 = w6.move_closer_to_zero();
     println!("Right Third Plane real, imag: {}, {}", w7.real, w7.imag);
 
-    let w8 = move_closer_to_zero(w7);
+    let w8 = w7.move_closer_to_zero();
     println!("Right Third Plane real, imag: {}, {}", w8.real, w8.imag);
 
     //for i in 1..6 {
@@ -531,7 +534,7 @@ fn main() {
             if r < 1.0 {
                 if r > 0.5 {
                     while r > 0.5 && i < 10 {
-                        let w = move_closer_to_zero(z);
+                        let w = z.move_closer_to_zero();
                         z = w;
                         r = z.abs2();
                         i += 1;
@@ -539,12 +542,11 @@ fn main() {
                 }
             }
 
-            let mut f1 = inital_flag_for_unit_disc(z);
+            let mut f1 = z.inital_flag_for_unit_disc();
             if r > 0.15 {
                 for i in 0..18 {
                     f1 = f1
-                        * test_whether_in_circle(
-                            z,
+                        * z.test_whether_in_circle(
                             list_of_boundary_points[2 * i].expect("REASON"),
                             list_of_boundary_points[2 * i + 1].expect("REASON"),
                         );

@@ -65,3 +65,26 @@ let z3 = Complex {
     imag: 0.0,
 };
 ```
+
+## Removed Unnecessary Variable Declarations
+
+There are many sections which declare a variable, in order to return it. Rust allows
+fully implicit returns, which means we don't need to define an intermediary variable.
+We can instead directly return a created struct!
+
+```rust
+fn conjugate(&self) -> Complex {
+    let conj = Complex {
+        real: self.real,
+        imag: -self.imag,
+    };
+    conj
+}
+// changed to
+fn conjugate(&self) -> Complex {
+    Complex {
+        real: self.real,
+        imag: -self.imag,
+    }
+}
+```

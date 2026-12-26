@@ -18,19 +18,17 @@ impl Complex {
     }
 
     fn conjugate(&self) -> Complex {
-        let conj = Complex {
+        Complex {
             real: self.real,
             imag: -self.imag,
-        };
-        conj
+        }
     }
 
     fn minus(&self) -> Complex {
-        let conj = Complex {
+        Complex {
             real: -self.real,
             imag: -self.imag,
-        };
-        conj
+        }
     }
 
     fn argument(&self) -> f64 {
@@ -57,9 +55,6 @@ impl Complex {
 fn main() {
     //Complex Number Arithmetic
     fn add(z: Complex, w: Complex) -> Complex {
-        // Complex is created, and implicitly returned
-        // instead of assigning to a variable
-        // and implicitly returning the variable
         Complex {
             real: z.real + w.real,
             imag: z.imag + w.imag,
@@ -107,17 +102,16 @@ fn main() {
         w
     }
 */
-    fn converttocomplex(x: i32, y: i32, width: i32) -> Complex {
+    fn convert_to_complex(x: i32, y: i32, width: i32) -> Complex {
         //let r2 = ((width * width / 4) as f64).sqrt();
         let r2 = (width as f64) / 2.048;
-        let result = Complex {
+        Complex {
             real: ((x - width / 2) as f64) / r2,
             imag: -((y - width / 2) as f64) / r2,
-        };
-        result
+        }
     }
 
-    fn initalflagforunitdisc(z: Complex) -> i8 {
+    fn inital_flag_for_unit_disc(z: Complex) -> i8 {
         let r2 = Complex::abs2(&z);
         if r2 > 1.0 {
             0
@@ -139,7 +133,7 @@ fn main() {
         }
     }
 
-    fn convertflagtocolour(flag: i8) -> [u8; 3] {
+    fn convert_flag_to_colour(flag: i8) -> [u8; 3] {
         if flag == 0 {
             [200, 200, 200]
         } else if flag == 1 {
@@ -369,9 +363,9 @@ fn main() {
     let z3 = elliptic_rotation_about_alpha(z1);
     println!("Rotated: z3.real, z3.imag: {}, {}", z3.real, z3.imag);
 
-    let w2 = converttocomplex(140, 150, 512);
-    let f2 = initalflagforunitdisc(w2);
-    let c2 = convertflagtocolour(f2);
+    let w2 = convert_to_complex(140, 150, 512);
+    let f2 = inital_flag_for_unit_disc(w2);
+    let c2 = convert_flag_to_colour(f2);
     println!("Colours: {}, {}, {}", c2[0], c2[1], c2[2]);
 
     let mut list_of_boundary_points: [Option<Complex>; 10000] = [None; 10000];
@@ -506,7 +500,7 @@ fn main() {
 
     for x in 0..width {
         for y in 0..height {
-            let mut z = converttocomplex(x as i32, y as i32, width as i32);
+            let mut z = convert_to_complex(x as i32, y as i32, width as i32);
             let mut r = z.abs2();
 
             let mut i = 1;
@@ -521,7 +515,7 @@ fn main() {
                 }
             }
 
-            let mut f1 = initalflagforunitdisc(z);
+            let mut f1 = inital_flag_for_unit_disc(z);
             if r > 0.15 {
                 for i in 0..18 {
                     f1 = f1
@@ -533,7 +527,7 @@ fn main() {
                 }
             }
 
-            let c = convertflagtocolour(f1);
+            let c = convert_flag_to_colour(f1);
 
             img.put_pixel(x, y, Rgb(c));
         }

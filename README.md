@@ -88,3 +88,48 @@ fn conjugate(&self) -> Complex {
     }
 }
 ```
+
+## Converting Declared Functions into Existing Implementations
+
+There are several functions which define known `impl`ementations for the Rust language.
+Several of these occur as simple mathematical operations such as addition. By defining
+these with language-known `impl`'s, we hold the potential to easily perform more
+derived operations with them in the future.
+
+```rust
+fn add(z: Complex, w: Complex) -> Complex {
+    Complex {
+        real: z.real + w.real,
+        imag: z.imag + w.imag,
+    }
+}
+// changed to
+impl Add for Complex {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self {
+        Complex {
+            real: self.real + other.real,
+            imag: self.imag + other.imag,
+        }
+    }
+}
+```
+
+This section also included updating the layout for multiple sections
+of code which relied on these methods.
+
+```rust
+let w1 = subtract(z, COMPLEX_CENTRE);
+// update to
+let w1 = z.sub(COMPLEX_CENTRE);
+```
+
+In the future, this section will be updated to use symbolic notation for
+such operations.
+
+```rust
+let w1 = z.sub(COMPLEX_CENTRE);
+// will update to
+let w1 = z - COMPLEX_CENTRE;
+```

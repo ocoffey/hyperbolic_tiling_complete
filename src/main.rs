@@ -1,6 +1,7 @@
 // use arrayvec::ArrayVec;
 use image::{Rgb, RgbImage};
 use std::{f64::consts::PI}; // 0.5.1
+use std::ops::{Add, Div, Mul, Sub};
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 struct Complex {
@@ -52,47 +53,62 @@ impl Complex {
     }
 }
 
-fn main() {
-    //Complex Number Arithmetic
-    fn add(z: Complex, w: Complex) -> Complex {
+impl Add for Complex {
+    type Output = Self;
+
+    fn add(self, other: Self) -> Self {
         Complex {
-            real: z.real + w.real,
-            imag: z.imag + w.imag,
+            real: self.real + other.real,
+            imag: self.imag + other.imag,
         }
     }
+}
 
-    fn subtract(z: Complex, w: Complex) -> Complex {
-        let difference = Complex {
-            real: z.real - w.real,
-            imag: z.imag - w.imag,
-        };
-        difference
+// formerly subtract
+impl Sub for Complex {
+    type Output = Self;
+
+    fn sub(self, other: Self) -> Self {
+        Complex {
+            real: self.real - other.real,
+            imag: self.imag - other.imag,
+        }
     }
+}
 
-    fn product(z: Complex, w: Complex) -> Complex {
-        let prod = Complex {
-            real: z.real * w.real - z.imag * w.imag,
-            imag: z.real * w.imag + z.imag * w.real,
-        };
-        prod
+// formerly product
+impl Mul for Complex {
+    type Output = Self;
+
+    fn mul(self, other: Self) -> Self {
+        Complex {
+            real: self.real * other.real - self.imag * other.imag,
+            imag: self.real * other.imag + self.imag * other.real,
+        }
     }
+}
 
-    fn quotient(z: Complex, w: Complex) -> Complex {
-        let abs2 = w.real * w.real + w.imag * w.imag;
-        if abs2 == 0.0 {
-            let quot = Complex {
+// formerly quotient
+impl Div for Complex {
+    type Output = Self;
+
+    fn div(self, other: Self) -> Self {
+        let abs2other = other.abs2();
+        if abs2other == 0.0 {
+            Complex {
                 real: 0.0,
                 imag: 0.0,
-            };
-            quot
+            }
         } else {
-            let quot = Complex {
-                real: (z.real * w.real + z.imag * w.imag) / abs2,
-                imag: (-z.real * w.imag + z.imag * w.real) / abs2,
-            };
-            quot
+            Complex {
+                real: (self.real * other.real + self.imag * other.imag) / abs2other,
+                imag: (-self.real * other.imag + self.imag * other.real) / abs2other,
+            }
         }
     }
+}
+
+fn main() {
 /*
     fn scalarmultiplication(c: f64, z: Complex) -> Complex {
         let w = Complex {
@@ -197,59 +213,56 @@ fn main() {
     //Transformations for elliptic rotations
 
     fn elliptic_rotation_about_zero(z: Complex) -> Complex {
-        let w = product(z, HEXAGON_ROTATION_ANGLE);
-        w
+        z.mul(HEXAGON_ROTATION_ANGLE)
     }
 
     fn double_elliptic_rotation_about_zero(z: Complex) -> Complex {
-        let w = product(z, DOUBLE_HEXAGON_ROTATION_ANGLE);
-        w
+        z.mul(DOUBLE_HEXAGON_ROTATION_ANGLE)
     }
 
     fn backwards_double_elliptic_rotation_about_zero(z: Complex) -> Complex {
-        let w = product(z, BACKWARDS_DOUBLE_HEXAGON_ROTATION_ANGLE);
-        w
+        z.mul(BACKWARDS_DOUBLE_HEXAGON_ROTATION_ANGLE)
     }
 
     fn elliptic_rotation_about_alpha(z: Complex) -> Complex {
-        let w1 = subtract(z, ALPHA);
-        let w2 = product(z, ALPHA);
-        let w3 = subtract(COMPLEX_UNITY, w2);
-        let w4 = quotient(w1, w3);
-        let w5 = product(w4, OCTAGON_ROTATION_ANGLE);
-        let w6 = add(w5, ALPHA);
-        let w7 = product(w5, ALPHA);
-        let w8 = add(COMPLEX_UNITY, w7);
-        let w9 = quotient(w6, w8);
+        let w1 = z.sub(ALPHA);
+        let w2 = z.mul(ALPHA);
+        let w3 = COMPLEX_UNITY.sub(w2);
+        let w4 = w1.div(w3);
+        let w5 = w4.mul(OCTAGON_ROTATION_ANGLE);
+        let w6 = w5.add(ALPHA);
+        let w7 = w5.mul(ALPHA);
+        let w8 = COMPLEX_UNITY.add(w7);
+        let w9 = w6.div(w8);
         w9
     }
 
     fn backwards_elliptic_rotation_about_alpha(z: Complex) -> Complex {
-        let w1 = subtract(z, ALPHA);
-        let w2 = product(z, ALPHA);
-        let w3 = subtract(COMPLEX_UNITY, w2);
-        let w4 = quotient(w1, w3);
-        let w5 = product(w4, BACKWARDS_OCTAGON_ROTATION_ANGLE);
-        let w6 = add(w5, ALPHA);
-        let w7 = product(w5, ALPHA);
-        let w8 = add(COMPLEX_UNITY, w7);
-        let w9 = quotient(w6, w8);
+        let w1 = z.sub(ALPHA);
+        let w2 = z.mul(ALPHA);
+        let w3 = COMPLEX_UNITY.sub(w2);
+        let w4 = w1.div(w3);
+        let w5 = w4.mul(BACKWARDS_OCTAGON_ROTATION_ANGLE);
+        let w6 = w5.add(ALPHA);
+        let w7 = w5.mul(ALPHA);
+        let w8 = COMPLEX_UNITY.add(w7);
+        let w9 = w6.div(w8);
         w9
     }
 
     fn left_turn_about_alpha(z: Complex) -> Complex {
-        let w1 = subtract(z, ALPHA);
-        let w2 = product(z, ALPHA);
-        let w3 = subtract(COMPLEX_UNITY, w2);
-        let w4 = quotient(w1, w3);
+        let w1 = z.sub(ALPHA);
+        let w2 = z.mul(ALPHA);
+        let w3 = COMPLEX_UNITY.sub(w2);
+        let w4 = w1.div(w3);
         let w5 = Complex {
             real: w4.imag,
             imag: -w4.real,
         };
-        let w6 = add(w5, ALPHA);
-        let w7 = product(w5, ALPHA);
-        let w8 = add(COMPLEX_UNITY, w7);
-        let w9 = quotient(w6, w8);
+        let w6 = w5.add(ALPHA);
+        let w7 = w5.mul(ALPHA);
+        let w8 = COMPLEX_UNITY.add(w7);
+        let w9 = w6.div(w8);
         w9
     }
 /*
@@ -270,25 +283,25 @@ fn main() {
     }
 */
     fn flip_about_alpha(z: Complex) -> Complex {
-        let w1 = subtract(z, ALPHA);
-        let w2 = product(z, ALPHA);
-        let w3 = subtract(COMPLEX_UNITY, w2);
-        let w4 = quotient(w1, w3);
+        let w1 = z.sub(ALPHA);
+        let w2 = z.mul(ALPHA);
+        let w3 = COMPLEX_UNITY.sub(w2);
+        let w4 = w1.div(w3);
         let w5 = w4.minus();
-        let w6 = add(w5, ALPHA);
-        let w7 = product(w5, ALPHA);
-        let w8 = add(COMPLEX_UNITY, w7);
-        let w9 = quotient(w6, w8);
+        let w6 = w5.add(ALPHA);
+        let w7 = w5.mul(ALPHA);
+        let w8 = COMPLEX_UNITY.add(w7);
+        let w9 = w6.div(w8);
         w9
     }
 
     //Inversion in Circle for Center of Elliptic Rotation
 
     fn inversion_in_circle_for_alpha(z: Complex) -> Complex {
-        let w1 = subtract(z, COMPLEX_CENTRE);
+        let w1 = z.sub(COMPLEX_CENTRE);
         let w2 = w1.conjugate();
-        let w3 = quotient(COMPLEX_UNITY, w2);
-        let w4 = add(w3, COMPLEX_CENTRE);
+        let w3 = COMPLEX_UNITY.div(w2);
+        let w4 = w3.add(COMPLEX_CENTRE);
         w4
     }
 
@@ -302,7 +315,7 @@ fn main() {
     fn test_whether_in_circle(z1: Complex, z2: Complex, z3: Complex) -> i8 {
         let aperture = (z2.argument() - z3.argument()) / 2.0;
 
-        let z4 = add(z2, z3);
+        let z4 = z2.add(z3);
         let r = z4.abs_value();
         let magnitude = 1.0 / (aperture.cos()).abs();
         let radius = aperture.tan();
@@ -310,7 +323,7 @@ fn main() {
             real: (z4.real / r) * magnitude,
             imag: (z4.imag / r) * magnitude,
         };
-        let offset = subtract(z1, centre);
+        let offset = z1.sub(centre);
         let distance2 = offset.abs2();
         if distance2 < radius * radius { -1 } else { 1 }
     }

@@ -201,3 +201,54 @@ struct should be attached to that struct itself. This prevents some potential of
 data leakage, since functions outside of the struct don't have direct access to
 the innards of a struct; they have to go through the struct's predefined means
 of access.
+
+## Minimizing Logic Branches
+
+This required more involvement. Effectively, I'm trying to streamline and condense
+sections to be more readable while maintaining or improving factors of speed.
+This may involve adding or removing explicit comparisons in places.
+
+Consider the below example:
+
+```rust
+fn argument(&self) -> f64 {
+    if self.real == 0.0 {
+        if self.imag >= 0.0 { 0.5 * PI } else { 1.5 * PI }
+    } else {
+        if self.imag >= 0.0 {
+            if self.real > 0.0 {
+                (self.imag / self.real).atan()
+            } else {
+                (self.imag / self.real).atan() + PI
+            }
+        } else {
+            if self.real < 0.0 {
+                (self.imag / self.real).atan() + PI
+            } else {
+                (self.imag / self.real).atan() + 2.0 * PI
+            }
+        }
+    }
+}
+// rewritten to
+fn argument(&self) -> f64 {
+    match (self.real.partial_cmp(&0.0).unwrap(), self.imag >= 0.0) {
+        (Ordering::Equal, true) => 0.5 * PI,
+        (Ordering::Equal, false) => 1.5 * PI,
+        (Ordering::Greater, true) => (self.imag / self.real).atan(),
+        (Ordering::Greater, false) => (self.imag / self.real).atan() + 2.0 * PI,
+        (Ordering::Less, _) => (self.imag / self.real).atan() + PI,
+    }
+}
+```
+
+Here, I first identified two features of comparison. The `real` field was compared
+against `0.0`, and required its comparative ordering to be known. The `imag` field
+only ever compares to if it's `>= 0.0`, so it's able to be rewritten as a boolean
+comparison.
+
+These comparisons are able to be combined into one match statement, which can then
+comprehensively match against the options. This allows for easier interpretation
+for future developers, while maintaining comparative speed.
+
+An `unwrap()` is used here because the ordering comparison should never return `None`.

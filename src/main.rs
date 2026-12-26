@@ -2,6 +2,7 @@
 use image::{Rgb, RgbImage};
 use std::{f64::consts::PI}; // 0.5.1
 use std::ops::{Add, Div, Mul, Neg, Sub};
+use std::cmp::Ordering;
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 struct Complex {
@@ -26,27 +27,16 @@ impl Complex {
     }
 
     fn argument(&self) -> f64 {
-        if self.real == 0.0 {
-            if self.imag >= 0.0 { 0.5 * PI } else { 1.5 * PI }
-        } else {
-            if self.imag >= 0.0 {
-                if self.real > 0.0 {
-                    (self.imag / self.real).atan()
-                } else {
-                    (self.imag / self.real).atan() + PI
-                }
-            } else {
-                if self.real < 0.0 {
-                    (self.imag / self.real).atan() + PI
-                } else {
-                    (self.imag / self.real).atan() + 2.0 * PI
-                }
-            }
+        match (self.real.partial_cmp(&0.0).unwrap(), self.imag >= 0.0) {
+            (Ordering::Equal, true) => 0.5 * PI,
+            (Ordering::Equal, false) => 1.5 * PI,
+            (Ordering::Greater, true) => (self.imag / self.real).atan(),
+            (Ordering::Greater, false) => (self.imag / self.real).atan() + 2.0 * PI,
+            (Ordering::Less, _) => (self.imag / self.real).atan() + PI,
         }
     }
 
     //Transformations for elliptic rotations
-
     fn elliptic_rotation_about_zero(&self) -> Self {
         self.mul(HEXAGON_ROTATION_ANGLE)
     }

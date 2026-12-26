@@ -15,7 +15,7 @@ impl Complex {
     }
 
     fn abs_value(&self) -> f64 {
-        (self.real * self.real + self.imag * self.imag).sqrt()
+        self.abs2().sqrt()
     }
 
     fn conjugate(&self) -> Complex {

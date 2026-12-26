@@ -166,3 +166,11 @@ static DOUBLE_HEXAGON_ROTATION_ANGLE: Complex = Complex {
     imag: HEX_IMAG,
 };
 ```
+
+## Moving Functions and Static Variable Outside `main()`
+
+Functions are rarely defined within other functions! To maintain this principle,
+all functions have been moved outside of the `main()` function.
+
+Similarly, static variable tend to be defined outside the scope of a function
+(to signify that the entire program has access to its use).

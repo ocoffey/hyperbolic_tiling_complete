@@ -113,7 +113,6 @@ impl Neg for Complex {
     }
 }
 
-fn main() {
 /*
     fn scalarmultiplication(c: f64, z: Complex) -> Complex {
         let w = Complex {
@@ -353,6 +352,61 @@ fn main() {
         a5
     }
 */
+
+fn move_to_first_hyperbolic_quadrant(z: Complex) -> Complex {
+    let z1 = Complex {
+        real: 0.9659258262890685,
+        imag: -0.2588190451025206,
+    };
+    let z2 = Complex {
+        real: 0.25881904510252146,
+        imag: 0.965925826289068,
+    };
+    let z3 = Complex {
+        real: 0.25881904510252085,
+        imag: -0.9659258262890682,
+    };
+    let z4 = Complex {
+        real: 0.965925826289068,
+        imag: 0.2588190451025199,
+    };
+    if test_whether_in_circle(z, z1, z2) == -1 && test_whether_in_circle(z, z3, z4) == -1 {
+        z
+    } else {
+        let w1 = left_turn_about_alpha(z);
+        if test_whether_in_circle(w1, z1, z2) == -1 && test_whether_in_circle(w1, z3, z4) == -1 {
+            w1
+        } else {
+            let w2 = left_turn_about_alpha(w1);
+            if test_whether_in_circle(w2, z1, z2) == -1 && test_whether_in_circle(w2, z3, z4) == -1 {
+                w2
+            } else {
+                let w3 = left_turn_about_alpha(w2);
+                w3
+            }
+        }
+    }
+}
+
+fn move_to_right_third_plane(z: Complex) -> Complex {
+    let theta = z.argument();
+    if theta <= PI / 6.0 || theta > 0.833333333333 * 2.0 * PI {
+        z
+    } else if theta > PI / 6.0 && theta <= PI {
+        backwards_double_elliptic_rotation_about_zero(z)
+    } else {
+        double_elliptic_rotation_about_zero(z)
+    }
+}
+
+fn move_closer_to_zero(z: Complex) -> Complex {
+    let w1 = move_to_first_hyperbolic_quadrant(z);
+    let w2 = flip_about_alpha(w1);
+    let w3 = move_to_right_third_plane(w2);
+    w3
+}
+
+fn main() {
     let f1 = test_whether_in_circle(
         Complex {
             real: -0.0,
@@ -440,59 +494,6 @@ fn main() {
         list_of_boundary_points[0].expect("REASON").real,
         list_of_boundary_points[0].expect("REASON").imag
     );
-
-    fn move_to_first_hyperbolic_quadrant(z: Complex) -> Complex {
-        let z1 = Complex {
-            real: 0.9659258262890685,
-            imag: -0.2588190451025206,
-        };
-        let z2 = Complex {
-            real: 0.25881904510252146,
-            imag: 0.965925826289068,
-        };
-        let z3 = Complex {
-            real: 0.25881904510252085,
-            imag: -0.9659258262890682,
-        };
-        let z4 = Complex {
-            real: 0.965925826289068,
-            imag: 0.2588190451025199,
-        };
-        if test_whether_in_circle(z, z1, z2) == -1 && test_whether_in_circle(z, z3, z4) == -1 {
-            z
-        } else {
-            let w1 = left_turn_about_alpha(z);
-            if test_whether_in_circle(w1, z1, z2) == -1 && test_whether_in_circle(w1, z3, z4) == -1 {
-                w1
-            } else {
-                let w2 = left_turn_about_alpha(w1);
-                if test_whether_in_circle(w2, z1, z2) == -1 && test_whether_in_circle(w2, z3, z4) == -1 {
-                    w2
-                } else {
-                    let w3 = left_turn_about_alpha(w2);
-                    w3
-                }
-            }
-        }
-    }
-
-    fn move_to_right_third_plane(z: Complex) -> Complex {
-        let theta = z.argument();
-        if theta <= PI / 6.0 || theta > 0.833333333333 * 2.0 * PI {
-            z
-        } else if theta > PI / 6.0 && theta <= PI {
-            backwards_double_elliptic_rotation_about_zero(z)
-        } else {
-            double_elliptic_rotation_about_zero(z)
-        }
-    }
-
-    fn move_closer_to_zero(z: Complex) -> Complex {
-        let w1 = move_to_first_hyperbolic_quadrant(z);
-        let w2 = flip_about_alpha(w1);
-        let w3 = move_to_right_third_plane(w2);
-        w3
-    }
 
     let w1 = Complex {
         real: 0.99,

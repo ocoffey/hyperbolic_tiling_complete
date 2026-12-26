@@ -1,4 +1,4 @@
-use arrayvec::ArrayVec;
+// use arrayvec::ArrayVec;
 use image::{Rgb, RgbImage};
 use std::{f64::consts::PI}; // 0.5.1
 
@@ -98,7 +98,7 @@ fn main() {
             quot
         }
     }
-
+/*
     fn scalarmultiplication(c: f64, z: Complex) -> Complex {
         let w = Complex {
             real: c * z.real,
@@ -106,7 +106,7 @@ fn main() {
         };
         w
     }
-
+*/
     fn converttocomplex(x: i32, y: i32, width: i32) -> Complex {
         //let r2 = ((width * width / 4) as f64).sqrt();
         let r2 = (width as f64) / 2.048;
@@ -258,7 +258,7 @@ fn main() {
         let w9 = quotient(w6, w8);
         w9
     }
-
+/*
     fn right_turn_about_alpha(z: Complex) -> Complex {
         let w1 = subtract(z, ALPHA);
         let w2 = product(z, ALPHA);
@@ -274,7 +274,7 @@ fn main() {
         let w9 = quotient(w6, w8);
         w9
     }
-
+*/
     fn flip_about_alpha(z: Complex) -> Complex {
         let w1 = subtract(z, ALPHA);
         let w2 = product(z, ALPHA);
@@ -299,28 +299,28 @@ fn main() {
     }
 
     //Versions for Arguments
-
+/*
     fn add_to_argument(a: f64, b: f64) -> f64 {
         let c = a + b;
         if c < 1.0 { a + b } else { c - 1.0 }
     }
-
+*/
     fn test_whether_in_circle(z1: Complex, z2: Complex, z3: Complex) -> i8 {
-        let Aperture = (z2.argument() - z3.argument()) / 2.0;
+        let aperture = (z2.argument() - z3.argument()) / 2.0;
 
         let z4 = add(z2, z3);
         let r = z4.abs_value();
-        let Magnitude = 1.0 / (Aperture.cos()).abs();
-        let Radius = Aperture.tan();
-        let Centre = Complex {
-            real: (z4.real / r) * Magnitude,
-            imag: (z4.imag / r) * Magnitude,
+        let magnitude = 1.0 / (aperture.cos()).abs();
+        let radius = aperture.tan();
+        let centre = Complex {
+            real: (z4.real / r) * magnitude,
+            imag: (z4.imag / r) * magnitude,
         };
-        let Offset = subtract(z1, Centre);
-        let Distance2 = Offset.abs2();
-        if Distance2 < Radius * Radius { -1 } else { 1 }
+        let offset = subtract(z1, centre);
+        let distance2 = offset.abs2();
+        if distance2 < radius * radius { -1 } else { 1 }
     }
-
+/*
     fn initial_angle_transformation_for_angle(a: f64) -> f64 {
         let b1 = a * 2.0 * PI;
         let z1 = Complex {
@@ -335,7 +335,7 @@ fn main() {
         let a5 = b5 / (2.0 * PI);
         a5
     }
-
+*/
     let f1 = test_whether_in_circle(
         Complex {
             real: -0.0,
@@ -374,7 +374,7 @@ fn main() {
     let c2 = convertflagtocolour(f2);
     println!("Colours: {}, {}, {}", c2[0], c2[1], c2[2]);
 
-    let mut ListofBoundaryPoints: [Option<Complex>; 10000] = [None; 10000];
+    let mut list_of_boundary_points: [Option<Complex>; 10000] = [None; 10000];
 
     let mut z3 = Complex {
         real: 1.0,
@@ -390,10 +390,10 @@ fn main() {
     let mut w4 = backwards_elliptic_rotation_about_alpha(w3);
     let mut w5 = backwards_elliptic_rotation_about_alpha(z4);
     let mut w6 = backwards_elliptic_rotation_about_alpha(w5);
-    ListofBoundaryPoints[0] = Some(w3);
-    ListofBoundaryPoints[1] = Some(w5);
-    ListofBoundaryPoints[2] = Some(w4);
-    ListofBoundaryPoints[3] = Some(w6);
+    list_of_boundary_points[0] = Some(w3);
+    list_of_boundary_points[1] = Some(w5);
+    list_of_boundary_points[2] = Some(w4);
+    list_of_boundary_points[3] = Some(w6);
 
     let mut w3 = Complex {
         real: 0.5,
@@ -407,21 +407,21 @@ fn main() {
     };
     let mut w6 = inversion_in_circle_for_alpha(w5);
 
-    ListofBoundaryPoints[4] = Some(w4);
-    ListofBoundaryPoints[5] = Some(w6);
+    list_of_boundary_points[4] = Some(w4);
+    list_of_boundary_points[5] = Some(w6);
 
     for i in 1..6 {
         for j in 0..6 {
-            let mut w3 = ListofBoundaryPoints[6 * (i - 1) + j].expect("REASON");
+            let mut w3 = list_of_boundary_points[6 * (i - 1) + j].expect("REASON");
             let mut w4 = elliptic_rotation_about_zero(w3);
-            ListofBoundaryPoints[6 * i + j] = Some(w4);
+            list_of_boundary_points[6 * i + j] = Some(w4);
         }
     }
 
     println!(
         "Elliptic Circle real, imag: {}, {}",
-        ListofBoundaryPoints[0].expect("REASON").real,
-        ListofBoundaryPoints[0].expect("REASON").imag
+        list_of_boundary_points[0].expect("REASON").real,
+        list_of_boundary_points[0].expect("REASON").imag
     );
 
     fn move_to_first_hyperbolic_quadrant(z: Complex) -> Complex {
@@ -493,9 +493,9 @@ fn main() {
 
     //for i in 1..6 {
     //  for j in 0..6 {
-    //    let mut w3 = ListofBoundaryPoints[6 * (i - 1) + j].expect("REASON");
+    //    let mut w3 = list_of_boundary_points[6 * (i - 1) + j].expect("REASON");
     //  let mut w4 = elliptic_rotation_about_zero(w3);
-    //ListofBoundaryPoints[6 * i + j] = Some(w4);
+    //list_of_boundary_points[6 * i + j] = Some(w4);
     //println!("Real, Imag: {}, {}", w4.real, w4.imag);
     //  }
     //}
@@ -527,8 +527,8 @@ fn main() {
                     f1 = f1
                         * test_whether_in_circle(
                             z,
-                            ListofBoundaryPoints[2 * i].expect("REASON"),
-                            ListofBoundaryPoints[2 * i + 1].expect("REASON"),
+                            list_of_boundary_points[2 * i].expect("REASON"),
+                            list_of_boundary_points[2 * i + 1].expect("REASON"),
                         );
                 }
             }

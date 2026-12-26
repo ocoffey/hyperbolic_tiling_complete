@@ -1,6 +1,6 @@
-# Tidying The Code
+# Tidying the Code
 
-## Step One: Renaming
+## Renaming Functions
 
 Rust casing convention for functions is `snake_case`! In `snake_case`, each letter
 of each word is lowercase, and there's an underscore (`_`) between each word.
@@ -17,3 +17,28 @@ fn inversion_in_circle_for_alpha(z: Complex) -> Complex {}
 
 > The type of case that you were using is called `PascalCase`! It's the case which
 > Rust uses for defining `struct`s
+
+## Confirming Test Quality
+
+I went through each function within the unit tests, and confirmed that they were
+testing functions that were actually used within the code!
+
+After this confirmation, the program was run once again, to confirm proper outputs
+still occurred. This output has been renamed to `correct_output.png`, and will be
+used within later testing to ensure algorithmic correctness.
+
+## Renaming Variables
+
+Similar to function renaming, variables should be `snake_case`.
+
+```rust
+let Aperture = (z2.argument() - z3.argument()) / 2.0;
+// renamed to
+let aperture = (z2.argument() - z3.argument()) / 2.0;
+```
+
+## Commenting out Unused Code
+
+I wasn't sure which particular sections you might make use of in the future. For
+the time being, I commented out all currently unused functions/lines (the Zed editor
+showcases which lines are unused).

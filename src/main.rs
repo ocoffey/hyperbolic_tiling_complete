@@ -1,7 +1,7 @@
 // use arrayvec::ArrayVec;
 use image::{Rgb, RgbImage};
 use std::{f64::consts::PI}; // 0.5.1
-use std::ops::{Add, Div, Mul, Sub};
+use std::ops::{Add, Div, Mul, Neg, Sub};
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 struct Complex {
@@ -21,13 +21,6 @@ impl Complex {
     fn conjugate(&self) -> Complex {
         Complex {
             real: self.real,
-            imag: -self.imag,
-        }
-    }
-
-    fn minus(&self) -> Complex {
-        Complex {
-            real: -self.real,
             imag: -self.imag,
         }
     }
@@ -104,6 +97,18 @@ impl Div for Complex {
                 real: (self.real * other.real + self.imag * other.imag) / abs2other,
                 imag: (-self.real * other.imag + self.imag * other.real) / abs2other,
             }
+        }
+    }
+}
+
+// formerly minus
+impl Neg for Complex {
+    type Output = Self;
+
+    fn neg(self) -> Self {
+        Complex {
+            real: -self.real,
+            imag: -self.imag,
         }
     }
 }
@@ -287,7 +292,7 @@ fn main() {
         let w2 = z.mul(ALPHA);
         let w3 = COMPLEX_UNITY.sub(w2);
         let w4 = w1.div(w3);
-        let w5 = w4.minus();
+        let w5 = w4.neg();
         let w6 = w5.add(ALPHA);
         let w7 = w5.mul(ALPHA);
         let w8 = COMPLEX_UNITY.add(w7);
@@ -588,7 +593,7 @@ mod tests {
     #[test]
     fn test_minus() {
         assert_eq!(
-          TESTER.minus(),
+          TESTER.neg(),
           Complex {
               real: -2.0,
               imag: -2.0

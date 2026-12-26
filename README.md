@@ -42,3 +42,26 @@ let aperture = (z2.argument() - z3.argument()) / 2.0;
 I wasn't sure which particular sections you might make use of in the future. For
 the time being, I commented out all currently unused functions/lines (the Zed editor
 showcases which lines are unused).
+
+## Removing Excess Mutability
+
+Many variables are declared mutably, when they don't need to be. Most of the cases
+occur when variables are named mutable, but are only ever used for copying data
+into a future variable.
+
+Currently, I'm removing the mutability, to ensure more safe use of these variables
+within future iteration. There's potential for reworking these sections to make
+use of a singular mutable variable, which reintroduces mutability within an allowed
+scope.
+
+```rust
+let mut z3 = Complex {
+    real: 1.0,
+    imag: 0.0,
+};
+// changed to
+let z3 = Complex {
+    real: 1.0,
+    imag: 0.0,
+};
+```

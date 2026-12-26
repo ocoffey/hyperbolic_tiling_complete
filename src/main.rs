@@ -155,12 +155,12 @@ fn main() {
         real: 1.0,
         imag: 0.0,
     }; //Complex Unity
-
+/*
     static COMPLEX_TWO: Complex = Complex {
         real: 2.0,
         imag: 0.0,
     }; //Complex Two
-
+*/
     static COMPLEX_CENTRE: Complex = Complex {
         real: 1.22474487139159,
         imag: 0.707106781186548,
@@ -376,44 +376,44 @@ fn main() {
 
     let mut list_of_boundary_points: [Option<Complex>; 10000] = [None; 10000];
 
-    let mut z3 = Complex {
+    let z3 = Complex {
         real: 1.0,
         imag: 0.0,
     };
 
-    let mut z4 = Complex {
+    let z4 = Complex {
         real: -1.0,
         imag: 0.0,
     };
 
-    let mut w3 = backwards_elliptic_rotation_about_alpha(z3);
-    let mut w4 = backwards_elliptic_rotation_about_alpha(w3);
-    let mut w5 = backwards_elliptic_rotation_about_alpha(z4);
-    let mut w6 = backwards_elliptic_rotation_about_alpha(w5);
+    let w3 = backwards_elliptic_rotation_about_alpha(z3);
+    let w4 = backwards_elliptic_rotation_about_alpha(w3);
+    let w5 = backwards_elliptic_rotation_about_alpha(z4);
+    let w6 = backwards_elliptic_rotation_about_alpha(w5);
     list_of_boundary_points[0] = Some(w3);
     list_of_boundary_points[1] = Some(w5);
     list_of_boundary_points[2] = Some(w4);
     list_of_boundary_points[3] = Some(w6);
 
-    let mut w3 = Complex {
+    let w3 = Complex {
         real: 0.5,
         imag: -0.86602540378443865,
     };
-    let mut w4 = inversion_in_circle_for_alpha(w3);
+    let w4 = inversion_in_circle_for_alpha(w3);
 
-    let mut w5 = Complex {
+    let w5 = Complex {
         real: -0.5,
         imag: 0.86602540378443865,
     };
-    let mut w6 = inversion_in_circle_for_alpha(w5);
+    let w6 = inversion_in_circle_for_alpha(w5);
 
     list_of_boundary_points[4] = Some(w4);
     list_of_boundary_points[5] = Some(w6);
 
     for i in 1..6 {
         for j in 0..6 {
-            let mut w3 = list_of_boundary_points[6 * (i - 1) + j].expect("REASON");
-            let mut w4 = elliptic_rotation_about_zero(w3);
+            let w3 = list_of_boundary_points[6 * (i - 1) + j].expect("REASON");
+            let w4 = elliptic_rotation_about_zero(w3);
             list_of_boundary_points[6 * i + j] = Some(w4);
         }
     }
@@ -425,42 +425,42 @@ fn main() {
     );
 
     fn move_to_first_hyperbolic_quadrant(z: Complex) -> Complex {
-        let mut z1 = Complex {
+        let z1 = Complex {
             real: 0.9659258262890685,
             imag: -0.2588190451025206,
         };
-        let mut z2 = Complex {
+        let z2 = Complex {
             real: 0.25881904510252146,
             imag: 0.965925826289068,
         };
-        let mut z3 = Complex {
+        let z3 = Complex {
             real: 0.25881904510252085,
             imag: -0.9659258262890682,
         };
-        let mut z4 = Complex {
+        let z4 = Complex {
             real: 0.965925826289068,
             imag: 0.2588190451025199,
         };
         if test_whether_in_circle(z, z1, z2) == -1 && test_whether_in_circle(z, z3, z4) == -1 {
             z
         } else {
-            let mut w1 = left_turn_about_alpha(z);
+            let w1 = left_turn_about_alpha(z);
             if test_whether_in_circle(w1, z1, z2) == -1 && test_whether_in_circle(w1, z3, z4) == -1 {
                 w1
             } else {
-                let mut w2 = left_turn_about_alpha(w1);
+                let w2 = left_turn_about_alpha(w1);
                 if test_whether_in_circle(w2, z1, z2) == -1 && test_whether_in_circle(w2, z3, z4) == -1 {
                     w2
                 } else {
-                    let mut w3 = left_turn_about_alpha(w2);
-                    { w3 }
+                    let w3 = left_turn_about_alpha(w2);
+                    w3
                 }
             }
         }
     }
 
     fn move_to_right_third_plane(z: Complex) -> Complex {
-        let mut theta = z.argument();
+        let theta = z.argument();
         if theta <= PI / 6.0 || theta > 0.833333333333 * 2.0 * PI {
             z
         } else if theta > PI / 6.0 && theta <= PI {
@@ -471,24 +471,24 @@ fn main() {
     }
 
     fn move_closer_to_zero(z: Complex) -> Complex {
-        let mut w1 = move_to_first_hyperbolic_quadrant(z);
-        let mut w2 = flip_about_alpha(w1);
-        let mut w3 = move_to_right_third_plane(w2);
+        let w1 = move_to_first_hyperbolic_quadrant(z);
+        let w2 = flip_about_alpha(w1);
+        let w3 = move_to_right_third_plane(w2);
         w3
     }
 
-    let mut w1 = Complex {
+    let w1 = Complex {
         real: 0.99,
         imag: 0.01,
     };
 
-    let mut w6 = move_closer_to_zero(w1);
+    let w6 = move_closer_to_zero(w1);
     println!("Right Third Plane real, imag: {}, {}", w6.real, w6.imag);
 
-    let mut w7 = move_closer_to_zero(w6);
+    let w7 = move_closer_to_zero(w6);
     println!("Right Third Plane real, imag: {}, {}", w7.real, w7.imag);
 
-    let mut w8 = move_closer_to_zero(w7);
+    let w8 = move_closer_to_zero(w7);
     println!("Right Third Plane real, imag: {}, {}", w8.real, w8.imag);
 
     //for i in 1..6 {
@@ -513,7 +513,7 @@ fn main() {
             if r < 1.0 {
                 if r > 0.5 {
                     while r > 0.5 && i < 10 {
-                        let mut w = move_closer_to_zero(z);
+                        let w = move_closer_to_zero(z);
                         z = w;
                         r = z.abs2();
                         i += 1;

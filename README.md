@@ -133,3 +133,36 @@ let w1 = z.sub(COMPLEX_CENTRE);
 // will update to
 let w1 = z - COMPLEX_CENTRE;
 ```
+
+## Isolating Static Components
+
+Many static values redundantly define information. In order to reduce
+the amount of places particular variables are defined (which increases
+difficulty in the case of change), we can define component variables which
+more complex static variables make use of!
+
+```rust
+static HEXAGON_ROTATION_ANGLE: Complex = Complex {
+    real: 0.5,
+    imag: 0.86602540378443865,
+};
+
+static DOUBLE_HEXAGON_ROTATION_ANGLE: Complex = Complex {
+    real: -0.5,
+    imag: 0.86602540378443865,
+};
+
+// converted to
+static HEX_REAL: f64 = 0.5;
+static HEX_IMAG: f64 = 0.86602540378443865;
+
+static HEXAGON_ROTATION_ANGLE: Complex = Complex {
+    real: HEX_REAL,
+    imag: HEX_IMAG,
+};
+
+static DOUBLE_HEXAGON_ROTATION_ANGLE: Complex = Complex {
+    real: -HEX_REAL,
+    imag: HEX_IMAG,
+};
+```

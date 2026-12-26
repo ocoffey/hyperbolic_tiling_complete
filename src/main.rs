@@ -178,7 +178,7 @@ fn main() {
 */
     static COMPLEX_CENTRE: Complex = Complex {
         real: 1.22474487139159,
-        imag: 0.707106781186548,
+        imag: 0.70710678118654752, // previous 0.707106781186548, updated from OCT_VAL
     };
 
     //real: 0.61401440738235433,
@@ -190,29 +190,34 @@ fn main() {
 
     //static HexagonRotationAngle: Complex = Complex {
 
+    static HEX_REAL: f64 = 0.5;
+    static HEX_IMAG: f64 = 0.86602540378443865;
+
     static HEXAGON_ROTATION_ANGLE: Complex = Complex {
-        real: 0.5,
-        imag: 0.86602540378443865,
+        real: HEX_REAL,
+        imag: HEX_IMAG,
     };
 
     static DOUBLE_HEXAGON_ROTATION_ANGLE: Complex = Complex {
-        real: -0.5,
-        imag: 0.86602540378443865,
+        real: -HEX_REAL,
+        imag: HEX_IMAG,
     };
 
     static BACKWARDS_DOUBLE_HEXAGON_ROTATION_ANGLE: Complex = Complex {
-        real: -0.5,
-        imag: -0.86602540378443865,
+        real: -HEX_REAL,
+        imag: -HEX_IMAG,
     };
 
+    static OCT_VAL: f64 = 0.70710678118654752;
+
     static OCTAGON_ROTATION_ANGLE: Complex = Complex {
-        real: 0.70710678118654752,
-        imag: 0.70710678118654752,
+        real: OCT_VAL,
+        imag: OCT_VAL,
     };
 
     static BACKWARDS_OCTAGON_ROTATION_ANGLE: Complex = Complex {
-        real: 0.70710678118654752,
-        imag: -0.70710678118654752,
+        real: OCT_VAL,
+        imag: -OCT_VAL,
     };
 
     //Transformations for elliptic rotations

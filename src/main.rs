@@ -3,6 +3,61 @@ use std::{f64::consts::PI}; // 0.5.1
 use std::ops::{Add, Div, Mul, Neg, Sub};
 use std::cmp::Ordering;
 
+//Constants for elliptic rotations
+static COMPLEX_UNITY: Complex = Complex {
+    real: 1.0,
+    imag: 0.0,
+}; //Complex Unity
+/*
+static COMPLEX_TWO: Complex = Complex {
+    real: 2.0,
+    imag: 0.0,
+}; //Complex Two
+*/
+static COMPLEX_CENTRE: Complex = Complex {
+    real: 1.22474487139159,
+    imag: 0.70710678118654752, // previous 0.707106781186548, updated from OCT_VAL
+};
+
+//real: 0.61401440738235433,
+// 0.5176380902050418,
+static ALPHA: Complex = Complex {
+    real: 0.5176380902050418,
+    imag: 0.0,
+}; //Centre of elliptc rotation by Pi/4
+
+//static HexagonRotationAngle: Complex = Complex {
+
+static HEX_REAL: f64 = 0.5;
+static HEX_IMAG: f64 = 0.86602540378443865;
+
+static HEXAGON_ROTATION_ANGLE: Complex = Complex {
+    real: HEX_REAL,
+    imag: HEX_IMAG,
+};
+
+static DOUBLE_HEXAGON_ROTATION_ANGLE: Complex = Complex {
+    real: -HEX_REAL,
+    imag: HEX_IMAG,
+};
+
+static BACKWARDS_DOUBLE_HEXAGON_ROTATION_ANGLE: Complex = Complex {
+    real: -HEX_REAL,
+    imag: -HEX_IMAG,
+};
+
+static OCT_VAL: f64 = 0.70710678118654752;
+
+static OCTAGON_ROTATION_ANGLE: Complex = Complex {
+    real: OCT_VAL,
+    imag: OCT_VAL,
+};
+
+static BACKWARDS_OCTAGON_ROTATION_ANGLE: Complex = Complex {
+    real: OCT_VAL,
+    imag: -OCT_VAL,
+};
+
 static QZ1: Complex = Complex {
     real: 0.9659258262890685,
     imag: -0.2588190451025206,
@@ -216,14 +271,12 @@ impl Div for Complex {
     type Output = Self;
 
     fn div(self, other: Self) -> Self {
-        let abs2other = other.abs2();
-        if abs2other == 0.0 {
-            Complex {
+        match other.abs2() {
+            0.0 => Complex {
                 real: 0.0,
                 imag: 0.0,
-            }
-        } else {
-            Complex {
+            },
+            abs2other => Complex {
                 real: (self.real * other.real + self.imag * other.imag) / abs2other,
                 imag: (-self.real * other.imag + self.imag * other.real) / abs2other,
             }
@@ -252,82 +305,22 @@ impl Neg for Complex {
         w
     }
 */
-    fn convert_to_complex(x: i32, y: i32, width: i32) -> Complex {
-        //let r2 = ((width * width / 4) as f64).sqrt();
-        let r2 = (width as f64) / 2.048;
-        Complex {
-            real: ((x - width / 2) as f64) / r2,
-            imag: -((y - width / 2) as f64) / r2,
-        }
+fn convert_to_complex(x: i32, y: i32, width: i32) -> Complex {
+    //let r2 = ((width * width / 4) as f64).sqrt();
+    let r2 = (width as f64) / 2.048;
+    Complex {
+        real: ((x - width / 2) as f64) / r2,
+        imag: -((y - width / 2) as f64) / r2,
     }
+}
 
-
-
-    fn convert_flag_to_colour(flag: i8) -> [u8; 3] {
-        if flag == 0 {
-            [200, 200, 200]
-        } else if flag == 1 {
-            [255, 255, 255]
-        } else {
-            [0, 190, 0]
-        }
+fn convert_flag_to_colour(flag: i8) -> [u8; 3] {
+    match flag {
+        0 => [200, 200, 200],
+        1 => [255, 255, 255],
+        _ => [0, 190, 0]
     }
-
-    //Constants for elliptic rotations
-
-    static COMPLEX_UNITY: Complex = Complex {
-        real: 1.0,
-        imag: 0.0,
-    }; //Complex Unity
-/*
-    static COMPLEX_TWO: Complex = Complex {
-        real: 2.0,
-        imag: 0.0,
-    }; //Complex Two
-*/
-    static COMPLEX_CENTRE: Complex = Complex {
-        real: 1.22474487139159,
-        imag: 0.70710678118654752, // previous 0.707106781186548, updated from OCT_VAL
-    };
-
-    //real: 0.61401440738235433,
-    // 0.5176380902050418,
-    static ALPHA: Complex = Complex {
-        real: 0.5176380902050418,
-        imag: 0.0,
-    }; //Centre of elliptc rotation by Pi/4
-
-    //static HexagonRotationAngle: Complex = Complex {
-
-    static HEX_REAL: f64 = 0.5;
-    static HEX_IMAG: f64 = 0.86602540378443865;
-
-    static HEXAGON_ROTATION_ANGLE: Complex = Complex {
-        real: HEX_REAL,
-        imag: HEX_IMAG,
-    };
-
-    static DOUBLE_HEXAGON_ROTATION_ANGLE: Complex = Complex {
-        real: -HEX_REAL,
-        imag: HEX_IMAG,
-    };
-
-    static BACKWARDS_DOUBLE_HEXAGON_ROTATION_ANGLE: Complex = Complex {
-        real: -HEX_REAL,
-        imag: -HEX_IMAG,
-    };
-
-    static OCT_VAL: f64 = 0.70710678118654752;
-
-    static OCTAGON_ROTATION_ANGLE: Complex = Complex {
-        real: OCT_VAL,
-        imag: OCT_VAL,
-    };
-
-    static BACKWARDS_OCTAGON_ROTATION_ANGLE: Complex = Complex {
-        real: OCT_VAL,
-        imag: -OCT_VAL,
-    };
+}
 
     //Versions for Arguments
 /*

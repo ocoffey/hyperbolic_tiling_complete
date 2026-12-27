@@ -1,8 +1,20 @@
-// use arrayvec::ArrayVec;
 use image::{Rgb, RgbImage};
 use std::{f64::consts::PI}; // 0.5.1
 use std::ops::{Add, Div, Mul, Neg, Sub};
 use std::cmp::Ordering;
+
+enum ZeroOp {
+    EllRot,
+    DubEllRot,
+    BackEllRot,
+}
+
+enum AlphaOp {
+    EllRot,
+    BEllRot,
+    LeftTurn,
+    Flip
+}
 
 #[derive(Debug, Copy, Clone, PartialEq)]
 struct Complex {
@@ -26,6 +38,14 @@ impl Complex {
         }
     }
 
+    // for use in left turn about alpha
+    fn left_alpha_invert(&self) -> Complex {
+        Complex {
+            real: self.imag,
+            imag: -self.real
+        }
+    }
+
     fn argument(&self) -> f64 {
         match (self.real.partial_cmp(&0.0).unwrap(), self.imag >= 0.0) {
             (Ordering::Equal, true) => 0.5 * PI,
@@ -36,88 +56,36 @@ impl Complex {
         }
     }
 
-    //Transformations for elliptic rotations
-    fn elliptic_rotation_about_zero(&self) -> Self {
-        self.mul(HEXAGON_ROTATION_ANGLE)
+    fn zero_rot_ops(&self, op: ZeroOp) -> Self {
+        self.mul(
+            match op {
+                ZeroOp::EllRot => HEXAGON_ROTATION_ANGLE,
+                ZeroOp::DubEllRot => DOUBLE_HEXAGON_ROTATION_ANGLE,
+                ZeroOp::BackEllRot => BACKWARDS_DOUBLE_HEXAGON_ROTATION_ANGLE,
+            }
+        )
     }
 
-    fn double_elliptic_rotation_about_zero(&self) -> Self {
-        self.mul(DOUBLE_HEXAGON_ROTATION_ANGLE)
-    }
-
-    fn backwards_double_elliptic_rotation_about_zero(&self) -> Self {
-        self.mul(BACKWARDS_DOUBLE_HEXAGON_ROTATION_ANGLE)
-    }
-
-    fn elliptic_rotation_about_alpha(&self) -> Self {
-        let w1 = self.sub(ALPHA);
-        let w2 = self.mul(ALPHA);
-        let w3 = COMPLEX_UNITY.sub(w2);
-        let w4 = w1.div(w3);
-        let w5 = w4.mul(OCTAGON_ROTATION_ANGLE);
-        let w6 = w5.add(ALPHA);
-        let w7 = w5.mul(ALPHA);
-        let w8 = COMPLEX_UNITY.add(w7);
-        let w9 = w6.div(w8);
-        w9
-    }
-
-    fn backwards_elliptic_rotation_about_alpha(&self) -> Self {
-        let w1 = self.sub(ALPHA);
-        let w2 = self.mul(ALPHA);
-        let w3 = COMPLEX_UNITY.sub(w2);
-        let w4 = w1.div(w3);
-        let w5 = w4.mul(BACKWARDS_OCTAGON_ROTATION_ANGLE);
-        let w6 = w5.add(ALPHA);
-        let w7 = w5.mul(ALPHA);
-        let w8 = COMPLEX_UNITY.add(w7);
-        let w9 = w6.div(w8);
-        w9
-    }
-
-    fn left_turn_about_alpha(&self) -> Self {
-        let w1 = self.sub(ALPHA);
-        let w2 = self.mul(ALPHA);
-        let w3 = COMPLEX_UNITY.sub(w2);
-        let w4 = w1.div(w3);
-        let w5 = Complex {
-            real: w4.imag,
-            imag: -w4.real,
+    fn alpha_rot_ops(&self, op: AlphaOp) -> Self {
+        let first = self
+            .sub(ALPHA)
+            .div(
+                COMPLEX_UNITY.sub(
+                    self.mul(ALPHA)
+                )
+            );
+        let mid = match op {
+            AlphaOp::EllRot => first.mul(OCTAGON_ROTATION_ANGLE),
+            AlphaOp::BEllRot => first.mul(BACKWARDS_OCTAGON_ROTATION_ANGLE),
+            AlphaOp::LeftTurn => first.left_alpha_invert(),
+            AlphaOp::Flip => first.neg(),
         };
-        let w6 = w5.add(ALPHA);
-        let w7 = w5.mul(ALPHA);
-        let w8 = COMPLEX_UNITY.add(w7);
-        let w9 = w6.div(w8);
-        w9
-    }
-/*
-    fn right_turn_about_alpha(z: Complex) -> Complex {
-        let w1 = subtract(z, ALPHA);
-        let w2 = product(z, ALPHA);
-        let w3 = subtract(COMPLEX_UNITY, w2);
-        let w4 = quotient(w1, w3);
-        let w5 = Complex {
-            real: -w4.imag,
-            imag: w4.real,
-        };
-        let w6 = add(w5, ALPHA);
-        let w7 = product(w5, ALPHA);
-        let w8 = add(COMPLEX_UNITY, w7);
-        let w9 = quotient(w6, w8);
-        w9
-    }
-*/
-    fn flip_about_alpha(&self) -> Self {
-        let w1 = self.sub(ALPHA);
-        let w2 = self.mul(ALPHA);
-        let w3 = COMPLEX_UNITY.sub(w2);
-        let w4 = w1.div(w3);
-        let w5 = w4.neg();
-        let w6 = w5.add(ALPHA);
-        let w7 = w5.mul(ALPHA);
-        let w8 = COMPLEX_UNITY.add(w7);
-        let w9 = w6.div(w8);
-        w9
+        mid.add(ALPHA)
+            .div(
+                COMPLEX_UNITY.add(
+                    mid.mul(ALPHA)
+                )
+            )
     }
 
     //Inversion in Circle for Center of Elliptic Rotation
@@ -175,15 +143,15 @@ impl Complex {
         if self.test_whether_in_circle(z1, z2) == -1 && self.test_whether_in_circle( z3, z4) == -1 {
             self.clone()
         } else {
-            let w1 = self.left_turn_about_alpha();
+            let w1 = self.alpha_rot_ops(AlphaOp::LeftTurn);
             if w1.test_whether_in_circle(z1, z2) == -1 && w1.test_whether_in_circle(z3, z4) == -1 {
                 w1
             } else {
-                let w2 = w1.left_turn_about_alpha();
+                let w2 = w1.alpha_rot_ops(AlphaOp::LeftTurn);
                 if w2.test_whether_in_circle(z1, z2) == -1 && w2.test_whether_in_circle(z3, z4) == -1 {
                     w2
                 } else {
-                    let w3 = w2.left_turn_about_alpha();
+                    let w3 = w2.alpha_rot_ops(AlphaOp::LeftTurn);
                     w3
                 }
             }
@@ -195,15 +163,15 @@ impl Complex {
         if theta <= PI / 6.0 || theta > 0.833333333333 * 2.0 * PI {
             self.clone()
         } else if theta > PI / 6.0 && theta <= PI {
-            self.backwards_double_elliptic_rotation_about_zero()
+            self.zero_rot_ops(ZeroOp::BackEllRot)
         } else {
-            self.double_elliptic_rotation_about_zero()
+            self.zero_rot_ops(ZeroOp::DubEllRot)
         }
     }
 
     fn move_closer_to_zero(&self) -> Self {
         self.move_to_first_hyperbolic_quadrant()
-            .flip_about_alpha()
+            .alpha_rot_ops(AlphaOp::Flip)
             .move_to_right_third_plane()
     }
 }
@@ -416,7 +384,7 @@ fn main() {
     let z2 = z0.inversion_in_circle_for_alpha();
     println!("Inverted: z2.real, z2.imag: {}, {}", z2.real, z2.imag);
 
-    let z3 = z1.elliptic_rotation_about_alpha();
+    let z3 = z1.alpha_rot_ops(AlphaOp::EllRot);
     println!("Rotated: z3.real, z3.imag: {}, {}", z3.real, z3.imag);
 
     let w2 = convert_to_complex(140, 150, 512);
@@ -436,10 +404,10 @@ fn main() {
         imag: 0.0,
     };
 
-    let w3 = z3.backwards_elliptic_rotation_about_alpha();
-    let w4 = w3.backwards_elliptic_rotation_about_alpha();
-    let w5 = z4.backwards_elliptic_rotation_about_alpha();
-    let w6 = w5.backwards_elliptic_rotation_about_alpha();
+    let w3 = z3.alpha_rot_ops(AlphaOp::BEllRot);
+    let w4 = w3.alpha_rot_ops(AlphaOp::BEllRot);
+    let w5 = z4.alpha_rot_ops(AlphaOp::BEllRot);
+    let w6 = w5.alpha_rot_ops(AlphaOp::BEllRot);
     list_of_boundary_points[0] = Some(w3);
     list_of_boundary_points[1] = Some(w5);
     list_of_boundary_points[2] = Some(w4);
@@ -463,7 +431,7 @@ fn main() {
     for i in 1..6 {
         for j in 0..6 {
             let w3 = list_of_boundary_points[6 * (i - 1) + j].expect("REASON");
-            let w4 = w3.elliptic_rotation_about_zero();
+            let w4 = w3.zero_rot_ops(ZeroOp::EllRot);
             list_of_boundary_points[6 * i + j] = Some(w4);
         }
     }
@@ -491,7 +459,7 @@ fn main() {
     //for i in 1..6 {
     //  for j in 0..6 {
     //    let mut w3 = list_of_boundary_points[6 * (i - 1) + j].expect("REASON");
-    //  let mut w4 = elliptic_rotation_about_zero(w3);
+    //  let mut w4 = zero_rot_ops(w3);
     //list_of_boundary_points[6 * i + j] = Some(w4);
     //println!("Real, Imag: {}, {}", w4.real, w4.imag);
     //  }

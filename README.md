@@ -313,3 +313,42 @@ fn move_closer_to_zero(&self) -> Self {
         .move_to_right_third_plane()
 }
 ```
+
+## Consolidating Redundancy
+
+This occurs mostly within the elliptic rotation algorithms. Each of `elliptic_rotation_about_zero`
+and `elliptic_rotation_about_alpha` share significant amounts of code between
+their iterations. It makes more sense to consolidate this code to a singular function,
+which minimizes the potential for simple mistakes. For the sections that diverge,
+we can define a simple `enum` to signify which of the particular functions we want
+to use!
+
+```rust
+fn elliptic_rotation_about_zero(&self) -> Self {
+    self.mul(HEXAGON_ROTATION_ANGLE)
+}
+
+fn double_elliptic_rotation_about_zero(&self) -> Self {
+    self.mul(DOUBLE_HEXAGON_ROTATION_ANGLE)
+}
+
+fn backwards_double_elliptic_rotation_about_zero(&self) -> Self {
+    self.mul(BACKWARDS_DOUBLE_HEXAGON_ROTATION_ANGLE)
+}
+// changed to
+enum ZeroOp {
+    EllRot,
+    DubEllRot,
+    BackEllRot,
+}
+
+fn zero_rot_ops(&self, op: ZeroOp) -> Self {
+    self.mul(
+        match op {
+            ZeroOp::EllRot => HEXAGON_ROTATION_ANGLE,
+            ZeroOp::DubEllRot => DOUBLE_HEXAGON_ROTATION_ANGLE,
+            ZeroOp::BackEllRot => BACKWARDS_DOUBLE_HEXAGON_ROTATION_ANGLE,
+        }
+    )
+}
+```

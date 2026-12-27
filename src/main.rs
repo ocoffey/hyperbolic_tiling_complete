@@ -195,22 +195,15 @@ impl Complex {
     }
 
     fn move_to_first_hyperbolic_quadrant(&self) -> Self {
-        if self.test_whether_in_circle(QZ1, QZ2) == -1 && self.test_whether_in_circle( QZ3, QZ4) == -1 {
-            self.clone()
-        } else {
-            let w1 = self.alpha_rot_ops(AlphaOp::LeftTurn);
-            if w1.test_whether_in_circle(QZ1, QZ2) == -1 && w1.test_whether_in_circle(QZ3, QZ4) == -1 {
-                w1
+        let mut temp = self.clone();
+        for _ in 0..4 {
+            if temp.test_whether_in_circle(QZ1, QZ2) == -1 && temp.test_whether_in_circle( QZ3, QZ4) == -1 {
+                return temp;
             } else {
-                let w2 = w1.alpha_rot_ops(AlphaOp::LeftTurn);
-                if w2.test_whether_in_circle(QZ1, QZ2) == -1 && w2.test_whether_in_circle(QZ3, QZ4) == -1 {
-                    w2
-                } else {
-                    let w3 = w2.alpha_rot_ops(AlphaOp::LeftTurn);
-                    w3
-                }
+                temp = temp.alpha_rot_ops(AlphaOp::LeftTurn);
             }
         }
+        temp
     }
 
     fn move_to_right_third_plane(&self) -> Self {

@@ -398,3 +398,44 @@ static QZ4: Complex = Complex {
     imag: 0.2588190451025199,
 };
 ```
+
+## Consolidating Repeated Logic into Loops
+
+There are a few cases of repeated sequences occurring, which can be consolidated
+into loops! One example follows; instead of nested variable declarations, we can
+make use of a singular mutable variable, and mutate its value on each loop.
+The `_` character in our loop occurs because we don't actually require the incremented
+value, but we _do_ need the loop to occur 4 times.
+
+```rust
+fn move_to_first_hyperbolic_quadrant(&self) -> Self {
+    if self.test_whether_in_circle(QZ1, QZ2) == -1 && self.test_whether_in_circle( QZ3, QZ4) == -1 {
+        self.clone()
+    } else {
+        let w1 = self.alpha_rot_ops(AlphaOp::LeftTurn);
+        if w1.test_whether_in_circle(QZ1, QZ2) == -1 && w1.test_whether_in_circle(QZ3, QZ4) == -1 {
+            w1
+        } else {
+            let w2 = w1.alpha_rot_ops(AlphaOp::LeftTurn);
+            if w2.test_whether_in_circle(QZ1, QZ2) == -1 && w2.test_whether_in_circle(QZ3, QZ4) == -1 {
+                w2
+            } else {
+                let w3 = w2.alpha_rot_ops(AlphaOp::LeftTurn);
+                w3
+            }
+        }
+    }
+}
+// changed to
+fn move_to_first_hyperbolic_quadrant(&self) -> Self {
+        let mut temp = self.clone();
+        for _ in 0..4 {
+            if temp.test_whether_in_circle(QZ1, QZ2) == -1 && temp.test_whether_in_circle( QZ3, QZ4) == -1 {
+                return temp;
+            } else {
+                temp = temp.alpha_rot_ops(AlphaOp::LeftTurn);
+            }
+        }
+        temp
+    }
+```

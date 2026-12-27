@@ -352,3 +352,49 @@ fn zero_rot_ops(&self, op: ZeroOp) -> Self {
     )
 }
 ```
+
+## Converting Continuously Redefined Variables into Statics
+
+Instead of redefining known variables on each call to this function,
+we can define them as static values outside the scope of the function.
+Although the Rust compiler likely optimizes the initial inefficiency away,
+it's still best practice to define static definitions as such!
+
+```rust
+fn move_to_first_hyperbolic_quadrant(&self) -> Self {
+    let z1: Complex = Complex {
+        real: 0.9659258262890685,
+        imag: -0.2588190451025206,
+    };
+    let z2: Complex = Complex {
+        real: 0.25881904510252146,
+        imag: 0.965925826289068,
+    };
+    let z3: Complex = Complex {
+        real: 0.25881904510252085,
+        imag: -0.9659258262890682,
+    };
+    let z4: Complex = Complex {
+        real: 0.965925826289068,
+        imag: 0.2588190451025199,
+    };
+    // the rest of the code
+}
+// changed to
+static QZ1: Complex = Complex {
+    real: 0.9659258262890685,
+    imag: -0.2588190451025206,
+};
+static QZ2: Complex = Complex {
+    real: 0.25881904510252146,
+    imag: 0.965925826289068,
+};
+static QZ3: Complex = Complex {
+    real: 0.25881904510252085,
+    imag: -0.9659258262890682,
+};
+static QZ4: Complex = Complex {
+    real: 0.965925826289068,
+    imag: 0.2588190451025199,
+};
+```

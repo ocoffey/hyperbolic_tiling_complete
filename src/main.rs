@@ -3,6 +3,23 @@ use std::{f64::consts::PI}; // 0.5.1
 use std::ops::{Add, Div, Mul, Neg, Sub};
 use std::cmp::Ordering;
 
+static QZ1: Complex = Complex {
+    real: 0.9659258262890685,
+    imag: -0.2588190451025206,
+};
+static QZ2: Complex = Complex {
+    real: 0.25881904510252146,
+    imag: 0.965925826289068,
+};
+static QZ3: Complex = Complex {
+    real: 0.25881904510252085,
+    imag: -0.9659258262890682,
+};
+static QZ4: Complex = Complex {
+    real: 0.965925826289068,
+    imag: 0.2588190451025199,
+};
+
 enum ZeroOp {
     EllRot,
     DubEllRot,
@@ -91,11 +108,10 @@ impl Complex {
     //Inversion in Circle for Center of Elliptic Rotation
 
     fn inversion_in_circle_for_alpha(&self) -> Self {
-        let w1 = self.sub(COMPLEX_CENTRE);
-        let w2 = w1.conjugate();
-        let w3 = COMPLEX_UNITY.div(w2);
-        let w4 = w3.add(COMPLEX_CENTRE);
-        w4
+        COMPLEX_UNITY.div(
+            self.sub(COMPLEX_CENTRE)
+                .conjugate()
+        ).add(COMPLEX_CENTRE)
     }
 
     fn inital_flag_for_unit_disc(&self) -> i8 {
@@ -124,31 +140,15 @@ impl Complex {
     }
 
     fn move_to_first_hyperbolic_quadrant(&self) -> Self {
-        let z1 = Complex {
-            real: 0.9659258262890685,
-            imag: -0.2588190451025206,
-        };
-        let z2 = Complex {
-            real: 0.25881904510252146,
-            imag: 0.965925826289068,
-        };
-        let z3 = Complex {
-            real: 0.25881904510252085,
-            imag: -0.9659258262890682,
-        };
-        let z4 = Complex {
-            real: 0.965925826289068,
-            imag: 0.2588190451025199,
-        };
-        if self.test_whether_in_circle(z1, z2) == -1 && self.test_whether_in_circle( z3, z4) == -1 {
+        if self.test_whether_in_circle(QZ1, QZ2) == -1 && self.test_whether_in_circle( QZ3, QZ4) == -1 {
             self.clone()
         } else {
             let w1 = self.alpha_rot_ops(AlphaOp::LeftTurn);
-            if w1.test_whether_in_circle(z1, z2) == -1 && w1.test_whether_in_circle(z3, z4) == -1 {
+            if w1.test_whether_in_circle(QZ1, QZ2) == -1 && w1.test_whether_in_circle(QZ3, QZ4) == -1 {
                 w1
             } else {
                 let w2 = w1.alpha_rot_ops(AlphaOp::LeftTurn);
-                if w2.test_whether_in_circle(z1, z2) == -1 && w2.test_whether_in_circle(z3, z4) == -1 {
+                if w2.test_whether_in_circle(QZ1, QZ2) == -1 && w2.test_whether_in_circle(QZ3, QZ4) == -1 {
                     w2
                 } else {
                     let w3 = w2.alpha_rot_ops(AlphaOp::LeftTurn);
@@ -340,7 +340,7 @@ impl Neg for Complex {
 /*
     fn initial_angle_transformation_for_angle(a: f64) -> f64 {
         let b1 = a * 2.0 * PI;
-        let z1 = Complex {
+        let QZ1 = Complex {
             real: b1.cos(),
             imag: b1.sin(),
         };

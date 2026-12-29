@@ -439,3 +439,133 @@ fn move_to_first_hyperbolic_quadrant(&self) -> Self {
         temp
     }
 ```
+
+## Precomputing `list_of_boundary_points`
+
+The `list_of_boundary_points` is a consistent list between runs. Because of this,
+we can precompute it and use it as a locally assigned variable, which helps reduce
+unnecessary computation!
+
+```rust
+let mut list_of_boundary_points: [Option<Complex>; 36] = [None; 36];
+
+let z3 = Complex {
+    real: 1.0,
+    imag: 0.0,
+};
+
+let z4 = Complex {
+    real: -1.0,
+    imag: 0.0,
+};
+
+let w3 = z3.alpha_rot_ops(AlphaOp::BEllRot);
+let w4 = w3.alpha_rot_ops(AlphaOp::BEllRot);
+let w5 = z4.alpha_rot_ops(AlphaOp::BEllRot);
+let w6 = w5.alpha_rot_ops(AlphaOp::BEllRot);
+list_of_boundary_points[0] = Some(w3);
+list_of_boundary_points[1] = Some(w5);
+list_of_boundary_points[2] = Some(w4);
+list_of_boundary_points[3] = Some(w6);
+
+let w3 = Complex {
+    real: HEX_REAL,
+    imag: -HEX_IMAG, // 0.86602540378443865
+};
+
+let w4 = w3.inversion_in_circle_for_alpha();
+let w5 = Complex {
+    real: -HEX_REAL,
+    imag: HEX_IMAG,
+};
+let w6 = w5.inversion_in_circle_for_alpha();
+
+list_of_boundary_points[4] = Some(w4);
+list_of_boundary_points[5] = Some(w6);
+
+for i in 1..6 {
+    for j in 0..6 {
+        list_of_boundary_points[6 * i + j] = Some(list_of_boundary_points[6 * (i - 1) + j].expect("Boundary Point Not Found").zero_rot_ops(ZeroOp::EllRot));
+    }
+}
+
+let list_of_boundary_points: [Complex; 36] = list_of_boundary_points.into_iter()
+    .map(|x| x.unwrap())
+    .collect::<Vec<Complex>>()
+    .try_into()
+    .unwrap();
+
+// changed to
+let list_of_boundary_points: [Complex; 36] = [
+    Complex { real: 0.9659258262890685, imag: -0.2588190451025206 },
+    Complex { real: 0.25881904510252146, imag: 0.965925826289068 },
+    Complex { real: 0.8164965809277267, imag: -0.5773502691896254 },
+    Complex { real: 0.8164965809277263, imag: 0.5773502691896254 },
+    Complex { real: 0.9831632475943934, imag: 0.18272938619621915 },
+    Complex { real: 0.6498299142610607, imag: 0.7600796553858445 },
+    Complex { real: 0.7071067811865475, imag: 0.7071067811865478 },
+    Complex { real: -0.7071067811865469, imag: 0.7071067811865479 },
+    Complex { real: 0.908248290463863, imag: 0.4184316465917353 },
+    Complex { real: -0.09175170953613654, imag: 0.9957819157813603 },
+    Complex { real: 0.3333333333333334, imag: 0.9428090415820641 },
+    Complex { real: -0.33333333333333254, imag: 0.9428090415820645 },
+    Complex { real: -0.25881904510252096, imag: 0.9659258262890684 },
+    Complex { real: -0.9659258262890682, imag: -0.25881904510251996 },
+    Complex { real: 0.09175170953613643, imag: 0.9957819157813607 },
+    Complex { real: -0.9082482904638627, imag: 0.418431646591735 },
+    Complex { real: -0.64982991426106, imag: 0.760079655385845 },
+    Complex { real: -0.9831632475943932, imag: 0.18272938619622003 },
+    Complex { real: -0.9659258262890684, imag: 0.2588190451025207 },
+    Complex { real: -0.2588190451025214, imag: -0.9659258262890678 },
+    Complex { real: -0.8164965809277265, imag: 0.5773502691896254 },
+    Complex { real: -0.8164965809277261, imag: -0.5773502691896253 },
+    Complex { real: -0.9831632475943933, imag: -0.1827293861962191 },
+    Complex { real: -0.6498299142610606, imag: -0.7600796553858443 },
+    Complex { real: -0.7071067811865475, imag: -0.7071067811865476 },
+    Complex { real: 0.7071067811865467, imag: -0.7071067811865478 },
+    Complex { real: -0.9082482904638629, imag: -0.4184316465917352 },
+    Complex { real: 0.09175170953613648, imag: -0.9957819157813602 },
+    Complex { real: -0.33333333333333337, imag: -0.942809041582064 },
+    Complex { real: 0.3333333333333325, imag: -0.9428090415820642 },
+    Complex { real: 0.25881904510252085, imag: -0.9659258262890682 },
+    Complex { real: 0.965925826289068, imag: 0.2588190451025199 },
+    Complex { real: -0.09175170953613648, imag: -0.9957819157813605 },
+    Complex { real: 0.9082482904638626, imag: -0.418431646591735 },
+    Complex { real: 0.64982991426106, imag: -0.7600796553858449 },
+    Complex { real: 0.983163247594393, imag: -0.18272938619621998 }
+];
+```
+
+## Parallel Iterators
+
+This is an optimization which I believe will net the biggest speedup.
+Many forms of loops within the program build off of previous results, which
+means they're invalid candidates for parallelization! Parallelized operations
+want to have all of their data known to them, without relying on other iterations
+of a loop.
+
+The largest candidate for this iterator speedup is in the largest of them; the nested
+loop over `width` and `height` solely makes used of our consistent `boundary_points`
+list, which is immutable. Therefore, instead of nested operations over `height`
+inside `width`, we can combine each `height` against each `width`, and compute their
+results in parallel!
+
+## First Attempt
+
+The first attempt is the simplest form. Steps 1-5 are each computed in parallel!
+We follow these steps:
+
+1. Iterate over the indices from `0..width`
+2. Within each of these, iterate over `0..height`
+3. Group each of these indices as tuples `(x, y)`
+4. Use existing code to pair these tuples with their computed outputs
+5. Collect our results
+6. Finally, (not in parallel), place the `Rgb` pixel into its corresponding
+   index pair.
+
+Performing these steps reduced the computation time from `62.16s` to `9.97s`!!
+
+I will have to make use of alternative timing means; I believe the program I had
+used for timing tracks the complete runtime across all cores, which computed `91.96s`.
+This seemed wrong to me (since it completed quickly), so via manual stopwatch recording,
+I recorded `9.97s`.

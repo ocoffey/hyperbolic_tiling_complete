@@ -1,9 +1,9 @@
 use image::{Rgb, RgbImage};
 use rayon::iter::{IndexedParallelIterator, IntoParallelIterator, ParallelIterator};
+//use rayon::iter::{IndexedParallelIterator, IntoParallelIterator, ParallelIterator};
 use std::{f64::consts::PI}; // 0.5.1
 use std::ops::{Add, Div, Mul, Neg, Sub};
 use std::cmp::Ordering;
-use std::range::Range;
 
 //Constants for elliptic rotations
 static COMPLEX_UNITY: Complex = Complex {
@@ -379,7 +379,7 @@ fn main() {
     let f2 = w2.inital_flag_for_unit_disc();
     let c2 = convert_flag_to_colour(f2);
     println!("Colours: {}, {}, {}", c2[0], c2[1], c2[2]);
-
+    /*
     let mut list_of_boundary_points: [Option<Complex>; 36] = [None; 36];
 
     let z3 = Complex {
@@ -427,6 +427,47 @@ fn main() {
         .collect::<Vec<Complex>>()
         .try_into()
         .unwrap();
+    */
+
+    // Precomputed
+    let list_of_boundary_points: [Complex; 36] = [
+        Complex { real: 0.9659258262890685, imag: -0.2588190451025206 },
+        Complex { real: 0.25881904510252146, imag: 0.965925826289068 },
+        Complex { real: 0.8164965809277267, imag: -0.5773502691896254 },
+        Complex { real: 0.8164965809277263, imag: 0.5773502691896254 },
+        Complex { real: 0.9831632475943934, imag: 0.18272938619621915 },
+        Complex { real: 0.6498299142610607, imag: 0.7600796553858445 },
+        Complex { real: 0.7071067811865475, imag: 0.7071067811865478 },
+        Complex { real: -0.7071067811865469, imag: 0.7071067811865479 },
+        Complex { real: 0.908248290463863, imag: 0.4184316465917353 },
+        Complex { real: -0.09175170953613654, imag: 0.9957819157813603 },
+        Complex { real: 0.3333333333333334, imag: 0.9428090415820641 },
+        Complex { real: -0.33333333333333254, imag: 0.9428090415820645 },
+        Complex { real: -0.25881904510252096, imag: 0.9659258262890684 },
+        Complex { real: -0.9659258262890682, imag: -0.25881904510251996 },
+        Complex { real: 0.09175170953613643, imag: 0.9957819157813607 },
+        Complex { real: -0.9082482904638627, imag: 0.418431646591735 },
+        Complex { real: -0.64982991426106, imag: 0.760079655385845 },
+        Complex { real: -0.9831632475943932, imag: 0.18272938619622003 },
+        Complex { real: -0.9659258262890684, imag: 0.2588190451025207 },
+        Complex { real: -0.2588190451025214, imag: -0.9659258262890678 },
+        Complex { real: -0.8164965809277265, imag: 0.5773502691896254 },
+        Complex { real: -0.8164965809277261, imag: -0.5773502691896253 },
+        Complex { real: -0.9831632475943933, imag: -0.1827293861962191 },
+        Complex { real: -0.6498299142610606, imag: -0.7600796553858443 },
+        Complex { real: -0.7071067811865475, imag: -0.7071067811865476 },
+        Complex { real: 0.7071067811865467, imag: -0.7071067811865478 },
+        Complex { real: -0.9082482904638629, imag: -0.4184316465917352 },
+        Complex { real: 0.09175170953613648, imag: -0.9957819157813602 },
+        Complex { real: -0.33333333333333337, imag: -0.942809041582064 },
+        Complex { real: 0.3333333333333325, imag: -0.9428090415820642 },
+        Complex { real: 0.25881904510252085, imag: -0.9659258262890682 },
+        Complex { real: 0.965925826289068, imag: 0.2588190451025199 },
+        Complex { real: -0.09175170953613648, imag: -0.9957819157813605 },
+        Complex { real: 0.9082482904638626, imag: -0.418431646591735 },
+        Complex { real: 0.64982991426106, imag: -0.7600796553858449 },
+        Complex { real: 0.983163247594393, imag: -0.18272938619621998 }
+    ];
 
     println!(
         "Elliptic Circle real, imag: {}, {}",
@@ -459,21 +500,60 @@ fn main() {
 
     let width = 20480;
     let height = 20480;
+    // let img = RgbImage::from_par_fn(width, height, f);
     let mut img = RgbImage::new(width, height);
 
+    let results = (0..width).into_par_iter()
+        .flat_map(|x| (0..height).into_par_iter().map(|y| (x, y)).collect::<Vec<(u32, u32)>>())
+        .map(|(x, y)| {
+            let mut z = convert_to_complex(x as i32, y as i32, width as i32);
+            let mut r = z.abs2();
+
+            if r < 1.0 {
+                if r > 0.5 {
+                    for _ in 1..10 {
+                        if r > 0.5 {
+                            z = z.move_closer_to_zero();
+                            r = z.abs2();
+                        } else {
+                            break
+                        }
+                    }
+                }
+            }
+
+            let mut f1 = z.inital_flag_for_unit_disc();
+            if r > 0.15 {
+                for i in 0..18 {
+                    f1 = f1
+                        * z.test_whether_in_circle(
+                            list_of_boundary_points[2 * i],
+                            list_of_boundary_points[2 * i + 1],
+                        );
+                }
+            }
+            (x, y, Rgb(convert_flag_to_colour(f1)))
+        })
+        .collect::<Vec<(u32, u32, Rgb<u8>)>>();
+
+    for (x, y, pix) in results {
+        img.put_pixel(x, y, pix);
+    }
+    /*
     for x in 0..width {
         for y in 0..height {
             let mut z = convert_to_complex(x as i32, y as i32, width as i32);
             let mut r = z.abs2();
 
-            let mut i = 1;
             if r < 1.0 {
                 if r > 0.5 {
-                    while r > 0.5 && i < 10 {
-                        let w = z.move_closer_to_zero();
-                        z = w;
-                        r = z.abs2();
-                        i += 1;
+                    for _ in 1..10 {
+                        if r > 0.5 {
+                            z = z.move_closer_to_zero();
+                            r = z.abs2();
+                        } else {
+                            break
+                        }
                     }
                 }
             }
@@ -493,7 +573,7 @@ fn main() {
 
             img.put_pixel(x, y, Rgb(c));
         }
-    }
+    }*/
     img.save("output.png").expect("Failed to save image");
     println!("Image saved as output.png");
 }

@@ -1,7 +1,9 @@
 use image::{Rgb, RgbImage};
+use rayon::iter::{IndexedParallelIterator, IntoParallelIterator, ParallelIterator};
 use std::{f64::consts::PI}; // 0.5.1
 use std::ops::{Add, Div, Mul, Neg, Sub};
 use std::cmp::Ordering;
+use std::range::Range;
 
 //Constants for elliptic rotations
 static COMPLEX_UNITY: Complex = Complex {
@@ -357,8 +359,8 @@ fn main() {
     println!("Flag, {}", f1);
 
     let z0 = Complex {
-        real: 0.5,
-        imag: -0.866,
+        real: HEX_REAL,
+        imag: -HEX_IMAG,
     };
     println!("Radius: {}", z0.abs_value());
 
@@ -378,7 +380,7 @@ fn main() {
     let c2 = convert_flag_to_colour(f2);
     println!("Colours: {}, {}, {}", c2[0], c2[1], c2[2]);
 
-    let mut list_of_boundary_points: [Option<Complex>; 10000] = [None; 10000];
+    let mut list_of_boundary_points: [Option<Complex>; 36] = [None; 36];
 
     let z3 = Complex {
         real: 1.0,
@@ -400,14 +402,14 @@ fn main() {
     list_of_boundary_points[3] = Some(w6);
 
     let w3 = Complex {
-        real: 0.5,
-        imag: -0.86602540378443865,
+        real: HEX_REAL,
+        imag: -HEX_IMAG, // 0.86602540378443865
     };
     let w4 = w3.inversion_in_circle_for_alpha();
 
     let w5 = Complex {
-        real: -0.5,
-        imag: 0.86602540378443865,
+        real: -HEX_REAL,
+        imag: HEX_IMAG,
     };
     let w6 = w5.inversion_in_circle_for_alpha();
 

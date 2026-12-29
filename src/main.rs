@@ -418,16 +418,20 @@ fn main() {
 
     for i in 1..6 {
         for j in 0..6 {
-            let w3 = list_of_boundary_points[6 * (i - 1) + j].expect("REASON");
-            let w4 = w3.zero_rot_ops(ZeroOp::EllRot);
-            list_of_boundary_points[6 * i + j] = Some(w4);
+            list_of_boundary_points[6 * i + j] = Some(list_of_boundary_points[6 * (i - 1) + j].expect("Boundary Point Not Found").zero_rot_ops(ZeroOp::EllRot));
         }
     }
 
+    let list_of_boundary_points: [Complex; 36] = list_of_boundary_points.into_iter()
+        .map(|x| x.unwrap())
+        .collect::<Vec<Complex>>()
+        .try_into()
+        .unwrap();
+
     println!(
         "Elliptic Circle real, imag: {}, {}",
-        list_of_boundary_points[0].expect("REASON").real,
-        list_of_boundary_points[0].expect("REASON").imag
+        list_of_boundary_points[0].real,
+        list_of_boundary_points[0].imag
     );
 
     let w1 = Complex {
@@ -479,8 +483,8 @@ fn main() {
                 for i in 0..18 {
                     f1 = f1
                         * z.test_whether_in_circle(
-                            list_of_boundary_points[2 * i].expect("REASON"),
-                            list_of_boundary_points[2 * i + 1].expect("REASON"),
+                            list_of_boundary_points[2 * i],
+                            list_of_boundary_points[2 * i + 1],
                         );
                 }
             }

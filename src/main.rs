@@ -504,7 +504,9 @@ fn main() {
     let mut img = RgbImage::new(width, height);
 
     let results = (0..width).into_par_iter()
-        .flat_map(|x| (0..height).into_par_iter().map(|y| (x, y)).collect::<Vec<(u32, u32)>>())
+        .flat_map(|x| (0..height).into_par_iter()
+            .map(|y| (x, y))
+            .collect::<Vec<(u32, u32)>>())
         .map(|(x, y)| {
             let mut z = convert_to_complex(x as i32, y as i32, width as i32);
             let mut r = z.abs2();

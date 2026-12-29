@@ -569,3 +569,79 @@ I will have to make use of alternative timing means; I believe the program I had
 used for timing tracks the complete runtime across all cores, which computed `91.96s`.
 This seemed wrong to me (since it completed quickly), so via manual stopwatch recording,
 I recorded `9.97s`.
+
+```rust
+for x in 0..width {
+    for y in 0..height {
+        let mut z = convert_to_complex(x as i32, y as i32, width as i32);
+        let mut r = z.abs2();
+
+        if r < 1.0 {
+            if r > 0.5 {
+                for _ in 1..10 {
+                    if r > 0.5 {
+                        z = z.move_closer_to_zero();
+                        r = z.abs2();
+                    } else {
+                        break
+                    }
+                }
+            }
+        }
+
+        let mut f1 = z.inital_flag_for_unit_disc();
+        if r > 0.15 {
+            for i in 0..18 {
+                f1 = f1
+                    * z.test_whether_in_circle(
+                        list_of_boundary_points[2 * i],
+                        list_of_boundary_points[2 * i + 1],
+                    );
+            }
+        }
+        let c = convert_flag_to_colour(f1);
+        img.put_pixel(x, y, Rgb(c));
+    }
+}
+
+// changed to
+let results = (0..width).into_par_iter()
+    .flat_map(|x| (0..height).into_par_iter()
+        .map(|y| (x, y))
+        .collect::<Vec<(u32, u32)>>())
+    .map(|(x, y)| {
+        let mut z = convert_to_complex(x as i32, y as i32, width as i32);
+        let mut r = z.abs2();
+
+        if r < 1.0 {
+            if r > 0.5 {
+                for _ in 1..10 {
+                    if r > 0.5 {
+                        z = z.move_closer_to_zero();
+                        r = z.abs2();
+                    } else {
+                        break
+                    }
+                }
+            }
+        }
+
+        let mut f1 = z.inital_flag_for_unit_disc();
+        if r > 0.15 {
+            for i in 0..18 {
+                f1 = f1
+                    * z.test_whether_in_circle(
+                        list_of_boundary_points[2 * i],
+                        list_of_boundary_points[2 * i + 1],
+                    );
+            }
+        }
+        (x, y, Rgb(convert_flag_to_colour(f1)))
+    })
+    .collect::<Vec<(u32, u32, Rgb<u8>)>>();
+
+// this section still runs iteratively, and can likely be improved!!
+for (x, y, pix) in results {
+    img.put_pixel(x, y, pix);
+}
+```

@@ -26,8 +26,6 @@ static ALPHA: Complex = Complex {
     imag: 0.0,
 }; //Centre of elliptc rotation by Pi/4
 
-//static HexagonRotationAngle: Complex = Complex {
-
 static HEX_REAL: f64 = 0.5;
 static HEX_IMAG: f64 = 0.86602540378443865;
 
@@ -402,8 +400,7 @@ fn compute_color(x: u32, y: u32) -> Rgb<u8> {
     let mut f1 = z.inital_flag_for_unit_disc();
     if r > 0.15 {
         for i in 0..18 {
-            f1 = f1
-                * z.test_whether_in_circle(
+            f1 *= z.test_whether_in_circle(
                     LIST_OF_BOUNDARY_POINTS[2 * i],
                     LIST_OF_BOUNDARY_POINTS[2 * i + 1],
                 );

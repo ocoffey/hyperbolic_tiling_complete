@@ -550,7 +550,7 @@ list, which is immutable. Therefore, instead of nested operations over `height`
 inside `width`, we can combine each `height` against each `width`, and compute their
 results in parallel!
 
-## First Attempt
+### First Attempt
 
 The first attempt is the simplest form. Steps 1-5 are each computed in parallel!
 We follow these steps:
@@ -645,3 +645,80 @@ for (x, y, pix) in results {
     img.put_pixel(x, y, pix);
 }
 ```
+
+### Second Attempt
+
+This method might just take the cake!
+
+I made use of a function available to `ImageBuffer` within the `image` crate.
+An `ImageBuffer` can be created with the method `from_par_fn()`. The documentation
+for `from_par_fn()` is limited, but can be intuited with some trial and error.
+
+Effectively, `from_par_fn()` takes arguments for a `width`, `height`, and a function
+to apply to each pixel! The per-pixel function definition was what caused me some
+initial trouble.
+
+Suggesting we call `from_par_fn()` as such:
+
+```rust
+let img = ImageBuffer::from_par_fn(width, height, <function call>);
+```
+
+We want `<function call>` to be the name of a function, which takes arguments
+`x` and `y`, and returns some pixel value (in our case, `Rgb<u8>`). It turns out,
+this isn't too far removed from what we were already doing inside the double
+parallel iterators, so most of that information can be copy/pasted!
+
+Since `width` and `height` are constants, I changed their definition to be static
+values. I also changed the precomputed `list_of_boundary_points` to be static, to
+allow for easier reference by our parallelized function (this reduces the amount
+of data which needs to be passed to that lower function).
+
+All of these steps result in the following:
+
+```rust
+// outside of main()
+static WIDTH: u32 = 20480;
+static HEIGHT: u32 = 20480;
+
+static LIST_OF_BOUNDARY_POINTS: [Complex; 36] = [..];// all our definitions
+
+fn compute_color(x: u32, y: u32) -> Rgb<u8> {
+    let mut z = convert_to_complex(x as i32, y as i32, WIDTH as i32);
+    let mut r = z.abs2();
+
+    if r < 1.0 {
+        if r > 0.5 {
+            for _ in 1..10 {
+                if r > 0.5 {
+                    z = z.move_closer_to_zero();
+                    r = z.abs2();
+                } else {
+                    break
+                }
+            }
+        }
+    }
+
+    let mut f1 = z.inital_flag_for_unit_disc();
+    if r > 0.15 {
+        for i in 0..18 {
+            f1 = f1
+                * z.test_whether_in_circle(
+                    LIST_OF_BOUNDARY_POINTS[2 * i],
+                    LIST_OF_BOUNDARY_POINTS[2 * i + 1],
+                );
+        }
+    }
+    Rgb(convert_flag_to_colour(f1))
+}
+
+// inside of main()
+let width = WIDTH;
+let height = HEIGHT;
+let img = ImageBuffer::from_par_fn(width, height, compute_color);
+img.save("output.png").expect("Failed to save image");
+println!("Image saved as output.png");
+```
+
+This step took the runtime from ~10s down to ~2s!!

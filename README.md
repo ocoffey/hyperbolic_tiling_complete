@@ -703,8 +703,7 @@ fn compute_color(x: u32, y: u32) -> Rgb<u8> {
     let mut f1 = z.inital_flag_for_unit_disc();
     if r > 0.15 {
         for i in 0..18 {
-            f1 = f1
-                * z.test_whether_in_circle(
+            f1 *= z.test_whether_in_circle(
                     LIST_OF_BOUNDARY_POINTS[2 * i],
                     LIST_OF_BOUNDARY_POINTS[2 * i + 1],
                 );

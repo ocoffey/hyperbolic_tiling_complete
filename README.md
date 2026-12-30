@@ -409,15 +409,18 @@ value, but we _do_ need the loop to occur 4 times.
 
 ```rust
 fn move_to_first_hyperbolic_quadrant(&self) -> Self {
-    if self.test_whether_in_circle(QZ1, QZ2) == -1 && self.test_whether_in_circle( QZ3, QZ4) == -1 {
+    if self.test_whether_in_circle(QZ1, QZ2) == -1
+        && self.test_whether_in_circle( QZ3, QZ4) == -1 {
         self.clone()
     } else {
         let w1 = self.alpha_rot_ops(AlphaOp::LeftTurn);
-        if w1.test_whether_in_circle(QZ1, QZ2) == -1 && w1.test_whether_in_circle(QZ3, QZ4) == -1 {
+        if w1.test_whether_in_circle(QZ1, QZ2) == -1
+            && w1.test_whether_in_circle(QZ3, QZ4) == -1 {
             w1
         } else {
             let w2 = w1.alpha_rot_ops(AlphaOp::LeftTurn);
-            if w2.test_whether_in_circle(QZ1, QZ2) == -1 && w2.test_whether_in_circle(QZ3, QZ4) == -1 {
+            if w2.test_whether_in_circle(QZ1, QZ2) == -1
+                && w2.test_whether_in_circle(QZ3, QZ4) == -1 {
                 w2
             } else {
                 let w3 = w2.alpha_rot_ops(AlphaOp::LeftTurn);
@@ -430,7 +433,8 @@ fn move_to_first_hyperbolic_quadrant(&self) -> Self {
 fn move_to_first_hyperbolic_quadrant(&self) -> Self {
         let mut temp = self.clone();
         for _ in 0..4 {
-            if temp.test_whether_in_circle(QZ1, QZ2) == -1 && temp.test_whether_in_circle( QZ3, QZ4) == -1 {
+            if temp.test_whether_in_circle(QZ1, QZ2) == -1
+                && temp.test_whether_in_circle( QZ3, QZ4) == -1 {
                 return temp;
             } else {
                 temp = temp.alpha_rot_ops(AlphaOp::LeftTurn);
@@ -485,7 +489,10 @@ list_of_boundary_points[5] = Some(w6);
 
 for i in 1..6 {
     for j in 0..6 {
-        list_of_boundary_points[6 * i + j] = Some(list_of_boundary_points[6 * (i - 1) + j].expect("Boundary Point Not Found").zero_rot_ops(ZeroOp::EllRot));
+        list_of_boundary_points[6 * i + j] =
+            Some(list_of_boundary_points[6 * (i - 1) + j]
+            .expect("Boundary Point Not Found")
+            .zero_rot_ops(ZeroOp::EllRot));
     }
 }
 
@@ -721,3 +728,48 @@ println!("Image saved as output.png");
 ```
 
 This step took the runtime from ~10s down to ~2s!!
+
+## More Commutative Edits
+
+These changes don't generate observable runtime differences, but occur
+to align with more Rust-like principles of data structuring!
+
+We can convert the loop
+
+```rust
+for i in 0..18 {
+    f1 *= z.test_whether_in_circle(
+            LIST_OF_BOUNDARY_POINTS[2 * i],
+            LIST_OF_BOUNDARY_POINTS[2 * i + 1],
+        );
+}
+```
+
+into the iterator
+
+```rust
+f1 *= (0..18).into_iter()
+    .map(|i| z.test_whether_in_circle(
+            LIST_OF_BOUNDARY_POINTS[2 * i],
+            LIST_OF_BOUNDARY_POINTS[2 * i + 1],
+        ))
+    .product::<i8>();
+```
+
+Although this doesn't net observable speedups, it aligns better with the
+commutative property of the operation. Each of the tests generate either
+`-1` or `1`, and their multiplication is commutative. Therefore, but converting
+this operation into an iterator which makes use of `product()`, we gain a potential
+speedup from unordered product computations, while still resulting in the desired
+product.
+
+## Tidying Up
+
+Most of the current functionality should be complete!
+
+There were some functions which were currently unused; I added the `#[allow(dead_code)]`
+tag above them so they didn't generate warnings.
+
+Although I precomputed the boundary points for ease of use, I retained functionality
+for computing different ones in the future! Using the function `compute_boundary_points()`
+and tweaking the settings to your desired results should generate outputs appropriately!

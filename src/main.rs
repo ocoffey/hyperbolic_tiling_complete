@@ -8,12 +8,14 @@ static COMPLEX_UNITY: Complex = Complex {
     real: 1.0,
     imag: 0.0,
 }; //Complex Unity
-/*
+
+// currently unused
+#[allow(dead_code)]
 static COMPLEX_TWO: Complex = Complex {
     real: 2.0,
     imag: 0.0,
 }; //Complex Two
-*/
+
 static COMPLEX_CENTRE: Complex = Complex {
     real: 1.22474487139159,
     imag: 0.70710678118654752, // previous 0.707106781186548, updated from OCT_VAL
@@ -26,6 +28,8 @@ static ALPHA: Complex = Complex {
     imag: 0.0,
 }; //Centre of elliptc rotation by Pi/4
 
+// Defined once, then used by name everywhere else!
+// This allows the values to be easily changed
 static HEX_REAL: f64 = 0.5;
 static HEX_IMAG: f64 = 0.86602540378443865;
 
@@ -73,12 +77,18 @@ static QZ4: Complex = Complex {
     imag: 0.2588190451025199,
 };
 
+// The "Elliptical Rotation" function is currently never used
+// It has been included for future potential use
+#[allow(dead_code)]
 enum ZeroOp {
     EllRot,
     DubEllRot,
     BackEllRot,
 }
 
+// The "Backwards Elliptical Rotation" function is currently never used
+// It has been included for future potential use
+#[allow(dead_code)]
 enum AlphaOp {
     EllRot,
     BEllRot,
@@ -108,7 +118,7 @@ impl Complex {
         }
     }
 
-    // for use in left turn about alpha
+    // For use in left turn_about_alpha
     fn left_alpha_invert(&self) -> Complex {
         Complex {
             real: self.imag,
@@ -159,7 +169,6 @@ impl Complex {
     }
 
     //Inversion in Circle for Center of Elliptic Rotation
-
     fn inversion_in_circle_for_alpha(&self) -> Self {
         COMPLEX_UNITY.div(
             self.sub(COMPLEX_CENTRE)
@@ -220,8 +229,18 @@ impl Complex {
             .alpha_rot_ops(AlphaOp::Flip)
             .move_to_right_third_plane()
     }
+
+    // converted from previous function definition, but currently unused
+    #[allow(dead_code)]
+    fn scalarmultiplication(&self, c: f64) -> Complex {
+        Complex {
+            real: self.real * c,
+            imag: self.imag * c,
+        }
+    }
 }
 
+// formerly add()
 impl Add for Complex {
     type Output = Self;
 
@@ -233,7 +252,7 @@ impl Add for Complex {
     }
 }
 
-// formerly subtract
+// formerly subtract()
 impl Sub for Complex {
     type Output = Self;
 
@@ -245,7 +264,7 @@ impl Sub for Complex {
     }
 }
 
-// formerly product
+// formerly product()
 impl Mul for Complex {
     type Output = Self;
 
@@ -257,7 +276,7 @@ impl Mul for Complex {
     }
 }
 
-// formerly quotient
+// formerly quotient()
 impl Div for Complex {
     type Output = Self;
 
@@ -275,7 +294,7 @@ impl Div for Complex {
     }
 }
 
-// formerly minus
+// formerly minus()
 impl Neg for Complex {
     type Output = Self;
 
@@ -287,15 +306,6 @@ impl Neg for Complex {
     }
 }
 
-/*
-    fn scalarmultiplication(c: f64, z: Complex) -> Complex {
-        let w = Complex {
-            real: c * z.real,
-            imag: c * z.imag,
-        };
-        w
-    }
-*/
 fn convert_to_complex(x: i32, y: i32, width: i32) -> Complex {
     //let r2 = ((width * width / 4) as f64).sqrt();
     let r2 = (width as f64) / 2.048;
@@ -313,140 +323,37 @@ fn convert_flag_to_colour(flag: i8) -> [u8; 3] {
     }
 }
 
-    //Versions for Arguments
-/*
-    fn add_to_argument(a: f64, b: f64) -> f64 {
-        let c = a + b;
-        if c < 1.0 { a + b } else { c - 1.0 }
+// Versions for Arguments
+// currently unused
+#[allow(dead_code)]
+fn add_to_argument(a: f64, b: f64) -> f64 {
+    match a + b {
+        c if c >= 1.0 => c - 1.0,
+        d => d,
     }
-*/
-
-/*
-    fn initial_angle_transformation_for_angle(a: f64) -> f64 {
-        let b1 = a * 2.0 * PI;
-        let QZ1 = Complex {
-            real: b1.cos(),
-            imag: b1.sin(),
-        };
-        let w1 = add(z1.clone(), ALPHA.clone());
-        let w2 = product(z1.clone(), ALPHA.clone());
-        let w3 = add(COMPLEX_UNITY.clone(), w2.clone());
-        let w4 = quotient(w1.clone(), w3.clone());
-        let b5 = w4.argument();
-        let a5 = b5 / (2.0 * PI);
-        a5
-    }
-*/
-
-static WIDTH: u32 = 20480;
-static HEIGHT: u32 = 20480;
-
-static LIST_OF_BOUNDARY_POINTS: [Complex; 36] = [
-    Complex { real: 0.9659258262890685, imag: -0.2588190451025206 },
-    Complex { real: 0.25881904510252146, imag: 0.965925826289068 },
-    Complex { real: 0.8164965809277267, imag: -0.5773502691896254 },
-    Complex { real: 0.8164965809277263, imag: 0.5773502691896254 },
-    Complex { real: 0.9831632475943934, imag: 0.18272938619621915 },
-    Complex { real: 0.6498299142610607, imag: 0.7600796553858445 },
-    Complex { real: 0.7071067811865475, imag: 0.7071067811865478 },
-    Complex { real: -0.7071067811865469, imag: 0.7071067811865479 },
-    Complex { real: 0.908248290463863, imag: 0.4184316465917353 },
-    Complex { real: -0.09175170953613654, imag: 0.9957819157813603 },
-    Complex { real: 0.3333333333333334, imag: 0.9428090415820641 },
-    Complex { real: -0.33333333333333254, imag: 0.9428090415820645 },
-    Complex { real: -0.25881904510252096, imag: 0.9659258262890684 },
-    Complex { real: -0.9659258262890682, imag: -0.25881904510251996 },
-    Complex { real: 0.09175170953613643, imag: 0.9957819157813607 },
-    Complex { real: -0.9082482904638627, imag: 0.418431646591735 },
-    Complex { real: -0.64982991426106, imag: 0.760079655385845 },
-    Complex { real: -0.9831632475943932, imag: 0.18272938619622003 },
-    Complex { real: -0.9659258262890684, imag: 0.2588190451025207 },
-    Complex { real: -0.2588190451025214, imag: -0.9659258262890678 },
-    Complex { real: -0.8164965809277265, imag: 0.5773502691896254 },
-    Complex { real: -0.8164965809277261, imag: -0.5773502691896253 },
-    Complex { real: -0.9831632475943933, imag: -0.1827293861962191 },
-    Complex { real: -0.6498299142610606, imag: -0.7600796553858443 },
-    Complex { real: -0.7071067811865475, imag: -0.7071067811865476 },
-    Complex { real: 0.7071067811865467, imag: -0.7071067811865478 },
-    Complex { real: -0.9082482904638629, imag: -0.4184316465917352 },
-    Complex { real: 0.09175170953613648, imag: -0.9957819157813602 },
-    Complex { real: -0.33333333333333337, imag: -0.942809041582064 },
-    Complex { real: 0.3333333333333325, imag: -0.9428090415820642 },
-    Complex { real: 0.25881904510252085, imag: -0.9659258262890682 },
-    Complex { real: 0.965925826289068, imag: 0.2588190451025199 },
-    Complex { real: -0.09175170953613648, imag: -0.9957819157813605 },
-    Complex { real: 0.9082482904638626, imag: -0.418431646591735 },
-    Complex { real: 0.64982991426106, imag: -0.7600796553858449 },
-    Complex { real: 0.983163247594393, imag: -0.18272938619621998 }
-];
-
-fn compute_color(x: u32, y: u32) -> Rgb<u8> {
-    let mut z = convert_to_complex(x as i32, y as i32, WIDTH as i32);
-    let mut r = z.abs2();
-
-    if r < 1.0 {
-        if r > 0.5 {
-            for _ in 1..10 {
-                if r > 0.5 {
-                    z = z.move_closer_to_zero();
-                    r = z.abs2();
-                } else {
-                    break
-                }
-            }
-        }
-    }
-
-    let mut f1 = z.inital_flag_for_unit_disc();
-    if r > 0.15 {
-        for i in 0..18 {
-            f1 *= z.test_whether_in_circle(
-                    LIST_OF_BOUNDARY_POINTS[2 * i],
-                    LIST_OF_BOUNDARY_POINTS[2 * i + 1],
-                );
-        }
-    }
-    Rgb(convert_flag_to_colour(f1))
 }
 
-fn main() {
-    let f1 = Complex {
-        real: -0.0,
-        imag: -0.0,
-    }.test_whether_in_circle(
-        Complex {
-            real: 1.0,
-            imag: 0.0,
-        },
-        Complex {
-            real: 0.0,
-            imag: 1.0,
-        },
-    );
-    println!("Flag, {}", f1);
-
-    let z0 = Complex {
-        real: HEX_REAL,
-        imag: -HEX_IMAG,
-    };
-    println!("Radius: {}", z0.abs_value());
-
+// Currently unused
+#[allow(dead_code)]
+fn initial_angle_transformation_for_angle(a: f64) -> f64 {
+    let b1 = a * 2.0 * PI;
     let z1 = Complex {
-        real: 1.0,
-        imag: 0.0,
+        real: b1.cos(),
+        imag: b1.sin(),
     };
+    z1.add(ALPHA)
+        .div(
+            COMPLEX_UNITY.add(
+                z1.mul(ALPHA)
+            )
+        )
+        .argument() / (2.0 * PI)
+}
 
-    let z2 = z0.inversion_in_circle_for_alpha();
-    println!("Inverted: z2.real, z2.imag: {}, {}", z2.real, z2.imag);
-
-    let z3 = z1.alpha_rot_ops(AlphaOp::EllRot);
-    println!("Rotated: z3.real, z3.imag: {}, {}", z3.real, z3.imag);
-
-    let w2 = convert_to_complex(140, 150, 512);
-    let f2 = w2.inital_flag_for_unit_disc();
-    let c2 = convert_flag_to_colour(f2);
-    println!("Colours: {}, {}, {}", c2[0], c2[1], c2[2]);
-    /*
+// Currently unused
+// Stored in case you need to generate more boundary points!!
+#[allow(dead_code)]
+fn compute_boundary_points() {
     let mut list_of_boundary_points: [Option<Complex>; 36] = [None; 36];
 
     let z3 = Complex {
@@ -489,54 +396,129 @@ fn main() {
         }
     }
 
-    let list_of_boundary_points: [Complex; 36] = list_of_boundary_points.into_iter()
+    let completed: [Complex; 36] = list_of_boundary_points.into_iter()
         .map(|x| x.unwrap())
         .collect::<Vec<Complex>>()
         .try_into()
         .unwrap();
-    */
 
-    // Precomputed
-    /*
-    let list_of_boundary_points: [Complex; 36] = [
-        Complex { real: 0.9659258262890685, imag: -0.2588190451025206 },
-        Complex { real: 0.25881904510252146, imag: 0.965925826289068 },
-        Complex { real: 0.8164965809277267, imag: -0.5773502691896254 },
-        Complex { real: 0.8164965809277263, imag: 0.5773502691896254 },
-        Complex { real: 0.9831632475943934, imag: 0.18272938619621915 },
-        Complex { real: 0.6498299142610607, imag: 0.7600796553858445 },
-        Complex { real: 0.7071067811865475, imag: 0.7071067811865478 },
-        Complex { real: -0.7071067811865469, imag: 0.7071067811865479 },
-        Complex { real: 0.908248290463863, imag: 0.4184316465917353 },
-        Complex { real: -0.09175170953613654, imag: 0.9957819157813603 },
-        Complex { real: 0.3333333333333334, imag: 0.9428090415820641 },
-        Complex { real: -0.33333333333333254, imag: 0.9428090415820645 },
-        Complex { real: -0.25881904510252096, imag: 0.9659258262890684 },
-        Complex { real: -0.9659258262890682, imag: -0.25881904510251996 },
-        Complex { real: 0.09175170953613643, imag: 0.9957819157813607 },
-        Complex { real: -0.9082482904638627, imag: 0.418431646591735 },
-        Complex { real: -0.64982991426106, imag: 0.760079655385845 },
-        Complex { real: -0.9831632475943932, imag: 0.18272938619622003 },
-        Complex { real: -0.9659258262890684, imag: 0.2588190451025207 },
-        Complex { real: -0.2588190451025214, imag: -0.9659258262890678 },
-        Complex { real: -0.8164965809277265, imag: 0.5773502691896254 },
-        Complex { real: -0.8164965809277261, imag: -0.5773502691896253 },
-        Complex { real: -0.9831632475943933, imag: -0.1827293861962191 },
-        Complex { real: -0.6498299142610606, imag: -0.7600796553858443 },
-        Complex { real: -0.7071067811865475, imag: -0.7071067811865476 },
-        Complex { real: 0.7071067811865467, imag: -0.7071067811865478 },
-        Complex { real: -0.9082482904638629, imag: -0.4184316465917352 },
-        Complex { real: 0.09175170953613648, imag: -0.9957819157813602 },
-        Complex { real: -0.33333333333333337, imag: -0.942809041582064 },
-        Complex { real: 0.3333333333333325, imag: -0.9428090415820642 },
-        Complex { real: 0.25881904510252085, imag: -0.9659258262890682 },
-        Complex { real: 0.965925826289068, imag: 0.2588190451025199 },
-        Complex { real: -0.09175170953613648, imag: -0.9957819157813605 },
-        Complex { real: 0.9082482904638626, imag: -0.418431646591735 },
-        Complex { real: 0.64982991426106, imag: -0.7600796553858449 },
-        Complex { real: 0.983163247594393, imag: -0.18272938619621998 }
-    ];
-    */
+    for bp in completed {
+        println!("{:?}", bp);
+    }
+}
+
+static WIDTH: u32 = 20480;
+static HEIGHT: u32 = WIDTH;
+
+// precomputed
+static LIST_OF_BOUNDARY_POINTS: [Complex; 36] = [
+    Complex { real: 0.9659258262890685, imag: -0.2588190451025206 },
+    Complex { real: 0.25881904510252146, imag: 0.965925826289068 },
+    Complex { real: 0.8164965809277267, imag: -0.5773502691896254 },
+    Complex { real: 0.8164965809277263, imag: 0.5773502691896254 },
+    Complex { real: 0.9831632475943934, imag: 0.18272938619621915 },
+    Complex { real: 0.6498299142610607, imag: 0.7600796553858445 },
+    Complex { real: 0.7071067811865475, imag: 0.7071067811865478 },
+    Complex { real: -0.7071067811865469, imag: 0.7071067811865479 },
+    Complex { real: 0.908248290463863, imag: 0.4184316465917353 },
+    Complex { real: -0.09175170953613654, imag: 0.9957819157813603 },
+    Complex { real: 0.3333333333333334, imag: 0.9428090415820641 },
+    Complex { real: -0.33333333333333254, imag: 0.9428090415820645 },
+    Complex { real: -0.25881904510252096, imag: 0.9659258262890684 },
+    Complex { real: -0.9659258262890682, imag: -0.25881904510251996 },
+    Complex { real: 0.09175170953613643, imag: 0.9957819157813607 },
+    Complex { real: -0.9082482904638627, imag: 0.418431646591735 },
+    Complex { real: -0.64982991426106, imag: 0.760079655385845 },
+    Complex { real: -0.9831632475943932, imag: 0.18272938619622003 },
+    Complex { real: -0.9659258262890684, imag: 0.2588190451025207 },
+    Complex { real: -0.2588190451025214, imag: -0.9659258262890678 },
+    Complex { real: -0.8164965809277265, imag: 0.5773502691896254 },
+    Complex { real: -0.8164965809277261, imag: -0.5773502691896253 },
+    Complex { real: -0.9831632475943933, imag: -0.1827293861962191 },
+    Complex { real: -0.6498299142610606, imag: -0.7600796553858443 },
+    Complex { real: -0.7071067811865475, imag: -0.7071067811865476 },
+    Complex { real: 0.7071067811865467, imag: -0.7071067811865478 },
+    Complex { real: -0.9082482904638629, imag: -0.4184316465917352 },
+    Complex { real: 0.09175170953613648, imag: -0.9957819157813602 },
+    Complex { real: -0.33333333333333337, imag: -0.942809041582064 },
+    Complex { real: 0.3333333333333325, imag: -0.9428090415820642 },
+    Complex { real: 0.25881904510252085, imag: -0.9659258262890682 },
+    Complex { real: 0.965925826289068, imag: 0.2588190451025199 },
+    Complex { real: -0.09175170953613648, imag: -0.9957819157813605 },
+    Complex { real: 0.9082482904638626, imag: -0.418431646591735 },
+    Complex { real: 0.64982991426106, imag: -0.7600796553858449 },
+    Complex { real: 0.983163247594393, imag: -0.18272938619621998 }
+];
+
+// Function which is passed to our parallel constructor
+// We define LIST_OF_BOUNDARY_POINTS as a static entity
+// So that we can have access across each parallel runtime
+fn compute_color(x: u32, y: u32) -> Rgb<u8> {
+    let mut z = convert_to_complex(x as i32, y as i32, WIDTH as i32);
+    let mut r = z.abs2();
+
+    if r < 1.0 {
+        if r > 0.5 {
+            for _ in 0..9 {
+                if r > 0.5 {
+                    z = z.move_closer_to_zero();
+                    r = z.abs2();
+                } else {
+                    break
+                }
+            }
+        }
+    }
+
+    let mut f1 = z.inital_flag_for_unit_disc();
+    if r > 0.15 {
+        f1 *= (0..18).into_iter()
+            .map(|i| z.test_whether_in_circle(
+                    LIST_OF_BOUNDARY_POINTS[2 * i],
+                    LIST_OF_BOUNDARY_POINTS[2 * i + 1],
+                ))
+            .product::<i8>();
+    }
+    Rgb(convert_flag_to_colour(f1))
+}
+
+fn main() {
+    let f1 = Complex {
+        real: -0.0,
+        imag: -0.0,
+    }.test_whether_in_circle(
+        Complex {
+            real: 1.0,
+            imag: 0.0,
+        },
+        Complex {
+            real: 0.0,
+            imag: 1.0,
+        },
+    );
+    println!("Flag, {}", f1);
+
+    let z0 = Complex {
+        real: HEX_REAL,
+        imag: -HEX_IMAG,
+    };
+    println!("Radius: {}", z0.abs_value());
+
+    let z1 = Complex {
+        real: 1.0,
+        imag: 0.0,
+    };
+
+    let z2 = z0.inversion_in_circle_for_alpha();
+    println!("Inverted: z2.real, z2.imag: {}, {}", z2.real, z2.imag);
+
+    let z3 = z1.alpha_rot_ops(AlphaOp::EllRot);
+    println!("Rotated: z3.real, z3.imag: {}, {}", z3.real, z3.imag);
+
+    let w2 = convert_to_complex(140, 150, 512);
+    let f2 = w2.inital_flag_for_unit_disc();
+    let c2 = convert_flag_to_colour(f2);
+    println!("Colours: {}, {}, {}", c2[0], c2[1], c2[2]);
 
     println!(
         "Elliptic Circle real, imag: {}, {}",
@@ -558,98 +540,25 @@ fn main() {
     let w8 = w7.move_closer_to_zero();
     println!("Right Third Plane real, imag: {}, {}", w8.real, w8.imag);
 
-    //for i in 1..6 {
-    //  for j in 0..6 {
-    //    let mut w3 = list_of_boundary_points[6 * (i - 1) + j].expect("REASON");
-    //  let mut w4 = zero_rot_ops(w3);
-    //list_of_boundary_points[6 * i + j] = Some(w4);
-    //println!("Real, Imag: {}, {}", w4.real, w4.imag);
-    //  }
-    //}
+    // for i in 1..6 {
+    //   for j in 0..6 {
+    //     let mut w3 = list_of_boundary_points[6 * (i - 1) + j].expect("REASON");
+    //   let mut w4 = zero_rot_ops(w3);
+    // list_of_boundary_points[6 * i + j] = Some(w4);
+    // println!("Real, Imag: {}, {}", w4.real, w4.imag);
+    //   }
+    // }
 
     let width = WIDTH;
     let height = HEIGHT;
-    // let img = RgbImage::from_par_fn(width, height, f);
-    // let mut img = RgbImage::new(width, height);
 
-    // try from_par_fn ?? args to fn are the x and y coords
-    let img = ImageBuffer::from_par_fn(width, height, compute_color);
-    /*
-    let results = (0..width).into_par_iter()
-        .flat_map(|x| (0..height).into_par_iter()
-            .map(|y| (x, y))
-            .collect::<Vec<(u32, u32)>>())
-        .map(|(x, y)| {
-            let mut z = convert_to_complex(x as i32, y as i32, width as i32);
-            let mut r = z.abs2();
+    // in case you want to change the filename
+    let filename: String = format!("output.png");
 
-            if r < 1.0 {
-                if r > 0.5 {
-                    for _ in 1..10 {
-                        if r > 0.5 {
-                            z = z.move_closer_to_zero();
-                            r = z.abs2();
-                        } else {
-                            break
-                        }
-                    }
-                }
-            }
-
-            let mut f1 = z.inital_flag_for_unit_disc();
-            if r > 0.15 {
-                for i in 0..18 {
-                    f1 = f1
-                        * z.test_whether_in_circle(
-                            list_of_boundary_points[2 * i],
-                            list_of_boundary_points[2 * i + 1],
-                        );
-                }
-            }
-            (x, y, Rgb(convert_flag_to_colour(f1)))
-        })
-        .collect::<Vec<(u32, u32, Rgb<u8>)>>();
-
-    for (x, y, pix) in results {
-        img.put_pixel(x, y, pix);
-    }*/
-    /*
-    for x in 0..width {
-        for y in 0..height {
-            let mut z = convert_to_complex(x as i32, y as i32, width as i32);
-            let mut r = z.abs2();
-
-            if r < 1.0 {
-                if r > 0.5 {
-                    for _ in 1..10 {
-                        if r > 0.5 {
-                            z = z.move_closer_to_zero();
-                            r = z.abs2();
-                        } else {
-                            break
-                        }
-                    }
-                }
-            }
-
-            let mut f1 = z.inital_flag_for_unit_disc();
-            if r > 0.15 {
-                for i in 0..18 {
-                    f1 = f1
-                        * z.test_whether_in_circle(
-                            list_of_boundary_points[2 * i],
-                            list_of_boundary_points[2 * i + 1],
-                        );
-                }
-            }
-
-            let c = convert_flag_to_colour(f1);
-
-            img.put_pixel(x, y, Rgb(c));
-        }
-    }*/
-    img.save("output.png").expect("Failed to save image");
-    println!("Image saved as output.png");
+    match ImageBuffer::from_par_fn(width, height, compute_color).save(filename.clone()) {
+        Ok(_) => println!("Image saved as {filename}"),
+        Err(e) => eprintln!("Failed to save image with error: {:?}", e),
+    }
 }
 
 #[cfg(test)]
